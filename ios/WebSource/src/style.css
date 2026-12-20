@@ -2355,7 +2355,7 @@ fieldset .tidButton {
   align-items: center;
   justify-content: center;
   gap: 20px;
-  background: var(--blue);
+  background: var(--ink);
   color: #fff;
   font-size: 1.875rem;
   font-weight: 650;
