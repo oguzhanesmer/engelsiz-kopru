@@ -306,6 +306,7 @@ export function store(dir, onAlert = () => {}) {
         status: u.status,
         email: u.email,
         phone: u.phone || '',
+        passwordless: !u.password,
         available: !!u.available,
         radius: u.radius,
         mode: u.mode,

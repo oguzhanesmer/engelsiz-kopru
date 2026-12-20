@@ -39,7 +39,7 @@ import {
 } from './core'
 import { AskHost, StatusBar } from './ui'
 import { RequestForm, Detail, ProfileForm } from './requests'
-import { Welcome, Auth, Forgot } from './auth'
+import { Welcome, Auth, Forgot, Join } from './auth'
 import {
   Profile,
   Access,
@@ -326,6 +326,7 @@ function Content({ page, id }) {
   if (page === 'cards') return <Cards />
   if (page === 'welcome') return <Welcome />
   if (page === 'forgot') return <Forgot />
+  if (page === 'join' && d.joining) return <Join />
   if (!d.me || page === 'login' || page === 'register')
     return <Auth key={page} register={page === 'register'} />
   if (page === 'detail' || page === 'chat')
@@ -358,7 +359,7 @@ function Content({ page, id }) {
   return <Screen />
 }
 // Screens for people who have not signed in. They have no tab bar.
-const outside = ['welcome', 'login', 'register', 'forgot']
+const outside = ['welcome', 'login', 'register', 'forgot', 'join']
 function App() {
   const [route, routeTo] = useState(location.hash.slice(1) || 'home'),
     [page, n] = route.split('/')
@@ -387,7 +388,7 @@ function App() {
       // Somebody who has signed in here before gets the sign-in page, not the demo.
       if (next.preview && !localStorage.account && seq === sequence.current) {
         if (
-          ![...outside, 'help', 'emergency', 'access'].includes(location.hash.slice(1))
+          ![...outside, 'help', 'emergency', 'access'].includes(location.hash.slice(1).split('/')[0])
         ) {
           await api('demo', {})
           next = await api('state')

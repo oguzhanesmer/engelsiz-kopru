@@ -36,7 +36,7 @@ import {
 } from './push'
 import { Tid } from './tid'
 import { LegalText } from './auth'
-import { ask, PasswordField } from './ui'
+import { ask, Field, PasswordField } from './ui'
 import { sample } from './ring'
 import {
   useApp,
@@ -154,7 +154,7 @@ export function Privacy() {
             className="stack"
             onSubmit={async (e) => {
               e.preventDefault()
-              const password = new FormData(e.currentTarget).get('password')
+              const proof = Object.fromEntries(new FormData(e.currentTarget))
               if (
                 await ask(
                   'Hesap ve ilişkili kayıtlar kalıcı olarak silinsin mi? Bu işlem geri alınamaz.',
@@ -162,7 +162,7 @@ export function Privacy() {
                   true,
                 )
               )
-                act('delete', { password }, 'login', 'Hesap silindi.')
+                act('delete', proof, 'login', 'Hesap silindi.')
             }}
           >
             <p>
@@ -170,7 +170,17 @@ export function Privacy() {
               geçmişin de silinir. Gönüllü olarak verdiğin destekler, adın olmadan karşı tarafın
               geçmişinde kalır. Şikâyet kayıtları saklanır.
             </p>
-            <PasswordField autoComplete="current-password" />
+            {d.me.passwordless ? (
+              <Field
+                label="Onaylamak için e-posta adresini yaz"
+                type="email"
+                name="email"
+                autoComplete="off"
+                required
+              />
+            ) : (
+              <PasswordField autoComplete="current-password" />
+            )}
             <button className="danger">Kalıcı olarak sil</button>
           </form>
         </details>

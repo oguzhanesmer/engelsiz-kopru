@@ -39,6 +39,7 @@ export type Me = Person & {
   status: string
   email: string
   phone: string
+  passwordless: boolean
   available: boolean
   mode: string
   radius: number
@@ -76,6 +77,8 @@ export type Data = {
   me: Me
   demo: boolean
   demoEnabled: boolean
+  providers?: string[]
+  joining?: { provider: string; name: string; email: string; exists: boolean }
   requests: Ticket[]
   nearby: Ticket[]
   alerts: any[]

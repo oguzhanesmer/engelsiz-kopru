@@ -1469,6 +1469,9 @@ details .check {
   flex-direction: column;
   gap: 15px;
 }
+.authNote {
+  margin-bottom: 15px;
+}
 .auth > .options {
   margin-bottom: 7px;
 }

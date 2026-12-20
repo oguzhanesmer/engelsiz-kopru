@@ -9,6 +9,7 @@ import { check, str, pick, password, phoneNumber, verify, token, digest } from '
 import { createDemo } from './demo.mjs'
 import { pusher, subscription } from './push.mjs'
 import { base, dataDir, ice, visitor } from './hosting.mjs'
+import { begin, drop, finish, offered, wait, waiting } from './oauth.mjs'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dir = resolve(dataDir || join(root, 'private'))
 mkdirSync(dir, { recursive: true, mode: 0o700 })
@@ -216,6 +217,42 @@ createServer(async (req, res) => {
     }
     const action = path.slice(5)
     const post = req.method === 'POST'
+    const secure = base?.startsWith('https:') ? '; Secure' : ''
+    const joinKey = (req.headers.cookie || '').match(/(?:^|; )ekj=([a-z0-9]+)/)?.[1] || ''
+    const joinCookie = (value, site) =>
+      'ekj=' + value + '; HttpOnly; SameSite=' + site + '; Path=/; Max-Age=600' + secure
+    const open = (id) => {
+      const key = token()
+      real.run('INSERT INTO sessions VALUES(?,?,?)', digest(key), id, expiry())
+      return 'ek=' + key + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200' + secure
+    }
+    // The provider sends the browser back here from its own site, so the checks below cannot
+    // apply. The single-use state, tied to a cookie of the same browser, takes their place.
+    const back = /^oauth-(google|apple)-back$/.exec(action)?.[1]
+    if (back) {
+      limit(visitor(req) + 'oauth', 40)
+      const answer = Object.fromEntries(
+        post ? new URLSearchParams((await bytes(req, 20000)).toString()) : url.searchParams,
+      )
+      const leave = (place, ...cookies) => {
+        res.writeHead(303, { Location: '/#' + place, 'Set-Cookie': cookies })
+        res.end()
+      }
+      const gone = 'ekj=; HttpOnly; Path=/; Max-Age=0' + secure
+      try {
+        const who = await finish(back, joinKey, answer)
+        const known = real.one(
+          'SELECT u.id,u.enabled FROM identities i JOIN users u ON u.id=i.uid WHERE i.provider=? AND i.subject=?',
+          who.name,
+          who.subject,
+        )
+        if (!known) return leave('join', joinCookie(wait(who), 'Strict'))
+        return known.enabled ? leave('home', open(known.id), gone) : leave('login/kapali', gone)
+      } catch (e) {
+        if (!e.codeHTTP) console.error('Giriş ·', back, e.code || e.name)
+        return leave(/cancel|denied/.test(answer.error) ? 'login/iptal' : 'login/hata', gone)
+      }
+    }
     check(post || req.method === 'GET')
     const upload = post && action === 'clip'
     if (post)
@@ -239,7 +276,7 @@ createServer(async (req, res) => {
         'ek=' +
           value +
           '; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200' +
-          (base?.startsWith('https:') ? '; Secure' : ''),
+          secure,
       )
     const demo = demos.get(hash)
     const s = demo?.s || real
@@ -258,6 +295,42 @@ createServer(async (req, res) => {
       issue('out')
     }
     const ip = visitor(req)
+    const start = !post && /^oauth-(google|apple)$/.exec(action)?.[1]
+    if (start) {
+      limit(ip + 'oauth', 40)
+      const { url: to, key } = begin(start, origin + '/api/oauth-' + start + '-back')
+      // Apple answers with a form from its own site, which only SameSite=None lets the cookie join.
+      res.writeHead(303, {
+        Location: to,
+        'Set-Cookie': joinCookie(key, start === 'apple' && secure ? 'None' : 'Lax'),
+      })
+      return res.end()
+    }
+    if (post && action === 'join') {
+      limit(ip + 'login', 40)
+      const who = waiting(joinKey)
+      check(who, 'Giriş süresi doldu. Tekrar dene.', 410)
+      const existing = real.one('SELECT * FROM users WHERE email=?', who.email)
+      let id = existing?.id
+      if (existing) {
+        // E-mail addresses typed at registration are not verified, so a matching address alone
+        // does not prove that both accounts belong to the same person.
+        limit('account:' + who.email, 10)
+        check(
+          (await verify(b.password, existing.password)) && existing.enabled,
+          'Şifre yanlış ya da hesap kapalı.',
+          401,
+        )
+      } else {
+        check(b.consent === true, 'Gizlilik metnini onaylayın.', 400)
+        id = real.create(b.name, who.email, '', pick(b.role, ['user', 'vol', 'org']))
+      }
+      real.run('INSERT OR IGNORE INTO identities VALUES(?,?,?)', who.name, who.subject, id)
+      drop(joinKey)
+      clear()
+      res.setHeader('Set-Cookie', [open(id), 'ekj=; HttpOnly; Path=/; Max-Age=0' + secure])
+      return send({})
+    }
     if (post && action === 'demo' && demoEnabled) {
       check(!u || demo, 'Önce hesabından çıkış yap.', 409)
       check(demos.size < 40, 'Deneme alanı dolu.', 429)
@@ -313,7 +386,22 @@ createServer(async (req, res) => {
       return send({})
     }
     if (!post && action === 'state') {
-      if (!u?.enabled) return send({ me: null, demoEnabled, preview: demoEnabled && !cookie })
+      const who = waiting(joinKey)
+      const joining = who && {
+        provider: who.name,
+        name: who.person,
+        email: who.email,
+        exists: !!real.one('SELECT 1 FROM users WHERE email=?', who.email),
+      }
+      const providers = offered()
+      if (!u?.enabled)
+        return send({
+          me: null,
+          demoEnabled,
+          preview: demoEnabled && !cookie && !joining,
+          providers,
+          joining,
+        })
       const data = s.state(u)
       const incoming = data.requests
         .filter((r) => r.state === 'active')
@@ -334,6 +422,8 @@ createServer(async (req, res) => {
         pushKey: demo ? null : push.publicKey,
         demo: !!demo,
         demoEnabled,
+        providers,
+        joining,
         ice: demo ? [] : await ice(),
         ai: !!process.env.OLLAMA_MODEL,
         tid: guides(),
@@ -470,8 +560,11 @@ createServer(async (req, res) => {
     }
     if (action === 'delete')
       check(
-        !demo && (await verify(b.password, u.password)),
-        'Parola geçersiz veya deneme hesabı.',
+        !demo &&
+          (u.password
+            ? await verify(b.password, u.password)
+            : String(b.email).trim().toLowerCase() === u.email),
+        (u.password ? 'Parola' : 'E-posta adresi') + ' geçersiz veya deneme hesabı.',
         400,
       )
     const result = s.act(u, action, b)

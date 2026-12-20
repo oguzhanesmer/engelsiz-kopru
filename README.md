@@ -35,7 +35,7 @@ Her deneme oturumu ayrı bir bellek içi veritabanı kullanır. Çıkışta, ger
 - **Profil → Fotoğraf ekle** profil fotoğrafı seçmeyi, kırpmayı, değiştirmeyi ve kaldırmayı sağlar. Fotoğraf cihazda küçültülür, özgün dosya ve içindeki konum bilgisi sunucuya gönderilmez. Destek alan, talebini kabul eden gönüllünün fotoğrafını görür. Gönüllü, destek alanın fotoğrafını eşleşme onaylanınca görür. Yönetici fotoğrafları görebilir ve kaldırabilir. Engellenen kişiye fotoğraf gösterilmez.
 - **Profil → Erişilebilirlik → Telefonda kullanım** uygulamayı cihaza kurmayı ve uygulama kapalıyken bildirim almayı sağlar. Demo hesaplarda uygulama dışı bildirim yoktur. Telefonda kurulum ve bildirim için sunucu HTTPS üzerinden yayımlanmalıdır. iPhone’da uygulama önce ana ekrana eklenmelidir.
 - Destek bitince iki tarafa da kısa sorular sorulur. Yanıtları yalnızca yönetici görür.
-- E-posta sahipliği doğrulanmaz. Telefon numarası isteğe bağlıdır, SMS ile doğrulanmaz ve yalnızca girişte e-posta yerine kullanılabilir. Parola sıfırlama, Google ve Apple ile giriş henüz yoktur. Giriş ekranındaki düğmeler bunu belirten bir mesaj gösterir. Bu yerel sürümü gerçek kimlik, sağlık veya hukuk belgeleriyle kullanmayın.
+- E-posta sahipliği doğrulanmaz. Telefon numarası isteğe bağlıdır, SMS ile doğrulanmaz ve yalnızca girişte e-posta yerine kullanılabilir. Parola sıfırlama henüz yoktur. Google ve Apple ile giriş düğmeleri yalnızca sunucuda anahtarları tanımlıysa görünür. Aynı e-postayla şifreli hesap varsa bağlamak için şifre bir kez istenir. Bu yerel sürümü gerçek kimlik, sağlık veya hukuk belgeleriyle kullanmayın.
 
 ## Tam sürümü internette yayınlama
 
@@ -46,6 +46,8 @@ Gerçek kayıt, iki telefon arasında talep ve görüntülü arama için sürekl
 3. **Settings → Networking → Generate Domain** ile HTTPS adresi alın. Adres ve disk yolu kendiliğinden tanınır. Adresten sonra servisi yeniden yayınlayın.
 4. **Variables** bölümüne `ADMIN_EMAIL` ve `ADMIN_PASSWORD` ekleyin. İlk açılıştan sonra `ADMIN_PASSWORD` değişkenini silin.
 5. Mobil veri gibi farklı ağlarda görüntülü arama için Cloudflare **Realtime → TURN** anahtarı oluşturup `TURN_KEY_ID` ve `TURN_KEY_TOKEN` olarak ekleyin.
+6. Google ile giriş için Google Cloud Console’da **Web application** türünde bir OAuth istemcisi oluşturun. Yönlendirme adresi `https://<adresiniz>/api/oauth-google-back` olmalıdır. Değerleri `GOOGLE_CLIENT_ID` ve `GOOGLE_CLIENT_SECRET` olarak ekleyin.
+7. Apple ile giriş için ücretli Apple Developer üyeliği gerekir. **Services ID** ve **Sign in with Apple** anahtarı oluşturun. Dönüş adresi `https://<adresiniz>/api/oauth-apple-back` olmalıdır. Değerleri `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID` ve `APPLE_PRIVATE_KEY` (.p8 dosyasının içeriği) olarak ekleyin.
 
 `main` dalına gönderilen değişiklikler sunucuya kendiliğinden kurulur. Adresi bilen herkes kayıt olabilir.
 
@@ -72,6 +74,8 @@ try {
 | PUBLIC_ORIGIN | HTTPS ters vekil arkasında uygulamanın tam kökeni. Demo kapanır. Railway ve Render’da kendiliğinden belirlenir |
 | PUSH_CONTACT | Bildirim hizmetlerine iletilen iletişim adresi. mailto: veya https: ile başlamalıdır. Tanımlanmazsa HTTPS kökeni kullanılır |
 | ICE_SERVERS | WebRTC için JSON biçiminde RTCIceServer dizisi. Yalnızca tarayıcıya verilmesi güvenli, kısa ömürlü erişim bilgileri kullanın |
+| GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET | Google ile girişi açar |
+| APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY | Apple ile girişi açar |
 | TURN_KEY_ID, TURN_KEY_TOKEN | Cloudflare TURN anahtarı. Farklı ağlardaki telefonların görüntülü aramada bağlanmasını sağlar. Kısa ömürlü erişim bilgileri sunucuda üretilir |
 | OLLAMA_MODEL | Sunucunun 127.0.0.1 adresinde 11434 portunda çalışan Ollama’daki yüklü model adı. Tanımlanmazsa asistan ve sadeleştirme kapalıdır |
 

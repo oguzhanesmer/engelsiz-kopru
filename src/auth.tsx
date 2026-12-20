@@ -58,19 +58,46 @@ const roleText = {
   vol: 'Türk İşaret Dili biliyorsan destek ver.',
   org: 'Gönüllülük programı düzenleyen kurumlar için.',
 }
-export function Auth({ register }) {
-  const { d, act, go, toast } = useApp(),
-    [role, choose] = useState('user')
-  const legal = useRef<HTMLDialogElement>(null)
-  const adapted = localStorage.contrast === '1' || Number(localStorage.size || 100) > 100
-  const demo = d.demoEnabled && (!d.me || d.demo)
-  const soon = (name: string) =>
-    toast(name + ' ile giriş henüz açık değil. E-posta veya telefonla devam edebilirsin.')
-  const readLegal = (label: string) => (
-    <button type="button" onClick={() => legal.current?.showModal()}>
+const problems = {
+  iptal: 'Giriş iptal edildi. Tekrar deneyebilir veya e-postayla devam edebilirsin.',
+  hata: 'Giriş tamamlanamadı. Tekrar dene veya e-postayla devam et.',
+  kapali: 'Bu hesap kapalı.',
+}
+const brands = { google: ['Google', GoogleMark], apple: ['Apple', AppleMark] } as const
+/** Only the providers whose keys the server has. */
+function Providers() {
+  const { d } = useApp()
+  if (!d.providers?.length) return null
+  return (
+    <>
+      <div className="or">veya</div>
+      {d.providers.map((name) => {
+        const [label, Mark] = brands[name]
+        return (
+          <a key={name} className="outline pillBtn" href={'/api/oauth-' + name}>
+            <Mark />
+            {label} ile devam et
+          </a>
+        )
+      })}
+    </>
+  )
+}
+function LegalLink({ label, sheet }) {
+  return (
+    <button type="button" onClick={() => sheet.current?.showModal()}>
       {label}
     </button>
   )
+}
+export function Auth({ register }) {
+  const { d, act, go } = useApp(),
+    [role, choose] = useState('user')
+  const legal = useRef<HTMLDialogElement>(null)
+  const problem = problems[location.hash.split('/')[1]]
+  const adapted = localStorage.contrast === '1' || Number(localStorage.size || 100) > 100
+  const demo = d.demoEnabled && (!d.me || d.demo)
+  const readLegal = (label: string) => <LegalLink label={label} sheet={legal} />
   return (
     <>
       <Top back={register ? 'login' : d.me ? 'home' : 'welcome'} />
@@ -79,6 +106,11 @@ export function Auth({ register }) {
         title={register ? 'Hesap Oluştur' : 'Giriş Yap'}
         text={register ? roleText[role] : 'Türk İşaret Dili destek ağına bağlan.'}
       />
+      {problem && (
+        <div className="authNote" role="alert">
+          <Note>{problem}</Note>
+        </div>
+      )}
       <form
         className="auth"
         onSubmit={(e) => {
@@ -164,19 +196,7 @@ export function Auth({ register }) {
           )}
         </Submit>
         {d.demo && <small className="center">Devam edince örnek veriler silinir.</small>}
-        {!register && (
-          <>
-            <div className="or">veya</div>
-            <button type="button" className="outline pillBtn" onClick={() => soon('Google')}>
-              <GoogleMark />
-              Google ile devam et
-            </button>
-            <button type="button" className="outline pillBtn" onClick={() => soon('Apple')}>
-              <AppleMark />
-              Apple ile devam et
-            </button>
-          </>
-        )}
+        <Providers />
       </form>
       <p className="switchAuth">
         {register ? 'Zaten hesabın var mı? ' : 'Hesabın yok mu? '}
@@ -204,20 +224,91 @@ export function Auth({ register }) {
           </>
         )}
       </div>
-      <dialog ref={legal} className="sheet tall" aria-labelledby="legalTitle">
-        <div className="sheetHead">
-          <h2 id="legalTitle">Koşullar ve gizlilik</h2>
-          <button
-            type="button"
-            className="round"
-            aria-label="Kapat"
-            onClick={() => legal.current?.close()}
-          >
-            <X size={22} />
-          </button>
-        </div>
-        <LegalText />
-      </dialog>
+      <LegalSheet sheet={legal} />
+    </>
+  )
+}
+function LegalSheet({ sheet }) {
+  return (
+    <dialog ref={sheet} className="sheet tall" aria-labelledby="legalTitle">
+      <div className="sheetHead">
+        <h2 id="legalTitle">Koşullar ve gizlilik</h2>
+        <button
+          type="button"
+          className="round"
+          aria-label="Kapat"
+          onClick={() => sheet.current?.close()}
+        >
+          <X size={22} />
+        </button>
+      </div>
+      <LegalText />
+    </dialog>
+  )
+}
+/** The last step after Google or Apple: choose a role, or connect the account that exists. */
+export function Join() {
+  const { d, act } = useApp(),
+    [role, choose] = useState('user')
+  const legal = useRef<HTMLDialogElement>(null)
+  const { provider, name, email, exists } = d.joining!
+  const label = brands[provider][0]
+  return (
+    <>
+      <Top back="login" />
+      <Heading
+        over={label + ' ile devam et'}
+        title={exists ? 'Hesabını Bağla' : 'Son Bir Adım'}
+        text={
+          exists
+            ? 'Bu e-postayla bir hesabın var. Bağlamak için şifreni bir kez gir.'
+            : 'Uygulamayı nasıl kullanacağını seç.'
+        }
+      />
+      <form
+        className="auth"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const f = Object.fromEntries(new FormData(e.currentTarget))
+          act(
+            'join',
+            { ...f, role, consent: !!f.consent },
+            !exists && role === 'vol' ? 'edit' : 'home',
+          )
+        }}
+      >
+        {!exists && (
+          <>
+            <Options className="dark" items={roleOptions} value={role} set={choose} />
+            <Field
+              label="Ad Soyad"
+              name="name"
+              autoComplete="name"
+              defaultValue={name}
+              required
+              minLength={2}
+              maxLength={64}
+            />
+          </>
+        )}
+        <Field label="E-posta adresi" type="email" value={email} readOnly autoComplete="username" />
+        {exists ? (
+          <PasswordField autoComplete="current-password" maxLength={128} />
+        ) : (
+          <div className="check">
+            <input type="checkbox" name="consent" id="consent" required />
+            <span>
+              <LegalLink label="Kullanım koşullarını" sheet={legal} /> ve{' '}
+              <LegalLink label="gizlilik politikasını" sheet={legal} />{' '}
+              <label htmlFor="consent">kabul ediyorum.</label>
+            </span>
+          </div>
+        )}
+        <Submit className="pillBtn" wait={exists ? 'Bağlanıyor…' : 'Hesap oluşturuluyor…'}>
+          {exists ? 'Bağla ve giriş yap' : 'Hesap oluştur'} <ChevronRight size={20} />
+        </Submit>
+      </form>
+      <LegalSheet sheet={legal} />
     </>
   )
 }
@@ -233,7 +324,8 @@ export function LegalText() {
       <p>
         Adın, e-postan, yazdıysan telefon numaran, şifre özetin, rolün ve seçtiğin
         tercihler uygulamanın sunucusundaki veritabanında saklanır. Talepler eşleştirme, mesajlar iletişim,
-        belgeler yönetici kontrolü için kullanılır. Belge inceleme sonunda silinir. Hesabını silene
+        belgeler yönetici kontrolü için kullanılır. Google veya Apple ile girersen o hesaptan yalnızca
+        adın, e-postan ve hesap kimliğin alınır. Belge inceleme sonunda silinir. Hesabını silene
         kadar talep ve mesaj geçmişi saklanır. Şikâyet kayıtları hesap silindikten sonra da
         saklanır. Hakkında şikâyet varsa, aynı adresle açılan yeni hesabı tanımak için e-postanın
         şifreli özeti de tutulur.

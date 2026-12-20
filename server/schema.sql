@@ -16,6 +16,11 @@ CREATE TABLE IF NOT EXISTS photos (
 CREATE TABLE IF NOT EXISTS sessions (
  token TEXT PRIMARY KEY, uid INTEGER REFERENCES users ON DELETE CASCADE, expires INTEGER NOT NULL
 );
+-- Google and Apple accounts that open an account here. Such a person may have no password.
+CREATE TABLE IF NOT EXISTS identities (
+ provider TEXT NOT NULL, subject TEXT NOT NULL, uid INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+ PRIMARY KEY(provider, subject)
+);
 CREATE TABLE IF NOT EXISTS requests (
  id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER REFERENCES users ON DELETE CASCADE,
  vol INTEGER REFERENCES users ON DELETE SET NULL,
