@@ -352,6 +352,16 @@ export function LegalText() {
     </div>
   )
 }
+/** The public address of the same text: /gizlilik */
+export function Legal() {
+  return (
+    <>
+      <Top back="welcome" />
+      <Heading over="Engelsiz Köprü" title="Koşullar ve gizlilik" text="" />
+      <LegalText />
+    </>
+  )
+}
 export function Forgot() {
   return (
     <>

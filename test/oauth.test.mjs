@@ -84,6 +84,7 @@ test('Google ve Apple ile giriş', { timeout: 30000 }, async (t) => {
   const client = await serve(t, keys)
   const a = client()
   assert.deepEqual((await a.state()).providers, ['google', 'apple'])
+  assert.match(await (await a.raw('/gizlilik')).text(), /Engelsiz/)
   assert.equal(await a.sign('google'), '/#join')
   assert.deepEqual((await a.state()).joining, {
     provider: 'google',

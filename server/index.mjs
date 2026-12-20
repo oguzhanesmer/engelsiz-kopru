@@ -207,7 +207,8 @@ createServer(async (req, res) => {
     const url = new URL(req.url, origin),
       path = url.pathname
     if (!path.startsWith('/api/')) {
-      const name = path === '/' ? 'index.html' : path.slice(1)
+      // The privacy text has an address of its own, which Google and Apple ask for.
+      const name = ['/', '/gizlilik'].includes(path) ? 'index.html' : path.slice(1)
       check(
         /^[\w.-]+$/.test(name) && types[extname(name)] && existsSync(join(root, 'public', name)),
         'Dosya bulunamadı.',

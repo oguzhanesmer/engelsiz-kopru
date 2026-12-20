@@ -39,7 +39,7 @@ import {
 } from './core'
 import { AskHost, StatusBar } from './ui'
 import { RequestForm, Detail, ProfileForm } from './requests'
-import { Welcome, Auth, Forgot, Join } from './auth'
+import { Welcome, Auth, Forgot, Join, Legal } from './auth'
 import {
   Profile,
   Access,
@@ -326,6 +326,7 @@ function Content({ page, id }) {
   if (page === 'cards') return <Cards />
   if (page === 'welcome') return <Welcome />
   if (page === 'forgot') return <Forgot />
+  if (page === 'legal') return <Legal />
   if (page === 'join' && d.joining) return <Join />
   if (!d.me || page === 'login' || page === 'register')
     return <Auth key={page} register={page === 'register'} />
@@ -359,9 +360,11 @@ function Content({ page, id }) {
   return <Screen />
 }
 // Screens for people who have not signed in. They have no tab bar.
-const outside = ['welcome', 'login', 'register', 'forgot', 'join']
+const outside = ['welcome', 'login', 'register', 'forgot', 'join', 'legal']
+const address = () =>
+  location.hash.slice(1) || (location.pathname === '/gizlilik' ? 'legal' : 'home')
 function App() {
-  const [route, routeTo] = useState(location.hash.slice(1) || 'home'),
+  const [route, routeTo] = useState(address),
     [page, n] = route.split('/')
   const [d, set] = useState<Data | null>(null),
     [busy, setBusy] = useState(false),
@@ -388,7 +391,7 @@ function App() {
       // Somebody who has signed in here before gets the sign-in page, not the demo.
       if (next.preview && !localStorage.account && seq === sequence.current) {
         if (
-          ![...outside, 'help', 'emergency', 'access'].includes(location.hash.slice(1).split('/')[0])
+          ![...outside, 'help', 'emergency', 'access'].includes(address().split('/')[0])
         ) {
           await api('demo', {})
           next = await api('state')
@@ -451,7 +454,7 @@ function App() {
     }
   }
   useEffect(() => {
-    const hash = () => routeTo(location.hash.slice(1) || 'home')
+    const hash = () => routeTo(address())
     window.addEventListener('hashchange', hash)
     reload()
     const interval = setInterval(() => {
