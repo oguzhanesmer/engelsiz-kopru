@@ -120,6 +120,11 @@ export function Chat({ r }: { r: Ticket }) {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
   }, [messages.length])
   useEffect(() => {
+    // The camera can be ready before the call screen is drawn.
+    if (local.current && stream.current && local.current.srcObject !== stream.current)
+      local.current.srcObject = stream.current
+  }, [status])
+  useEffect(() => {
     if (caption) {
       const t = setTimeout(() => F(''), 6000)
       return () => clearTimeout(t)
@@ -350,7 +355,7 @@ export function Chat({ r }: { r: Ticket }) {
             Görüşme kaydedilmez. Doğrudan bağlantı ağ adresini karşı tarafa gösterebilir.{' '}
             {d.demo
               ? 'Demo hesaplar tek oturumludur. Görüşme için iki ayrı kayıtlı hesap kullan.'
-              : !d.ice.length
+              : !d.ice.some((x) => [x.urls].flat().some((u) => /^turns?:/.test(u)))
                 ? 'Aktarım sunucusu tanımlı değil. Farklı ağlarda bağlantı kurulamayabilir.'
                 : ''}{' '}
             <a href={'#detail/' + id}>Şikâyet et veya engelle</a>

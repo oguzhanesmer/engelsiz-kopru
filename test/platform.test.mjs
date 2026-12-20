@@ -481,3 +481,52 @@ test(
     child.kill()
   },
 )
+test('Hosting · alan adı, kalıcı disk, bağlantı sunucusu ve ziyaretçi sınırı', { timeout: 24000 }, async (t) => {
+  const port = 22000 + Math.floor(Math.random() * 25000),
+    origin = 'https://kopru.example.invalid',
+    dir = mkdtempSync(join(tmpdir(), 'ek-host-')),
+    pass = randomBytes(18).toString('hex')
+  const child = spawn(process.execPath, ['server/index.mjs'], {
+    env: {
+      ...process.env,
+      PORT: String(port),
+      DATA_DIR: '',
+      PUBLIC_ORIGIN: '',
+      RAILWAY_PUBLIC_DOMAIN: 'kopru.example.invalid',
+      RAILWAY_VOLUME_MOUNT_PATH: dir,
+      ADMIN_EMAIL: 'yonetici@example.invalid',
+      ADMIN_PASSWORD: pass,
+      ICE_SERVERS: '',
+      TURN_KEY_ID: '',
+    },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  t.after(() => child.kill())
+  await once(child.stdout, 'data')
+  const call = (action, data, from, cookie = '', site = origin) =>
+    fetch('http://127.0.0.1:' + port + '/api/' + action, {
+      headers: {
+        Origin: site,
+        'Content-Type': 'application/json',
+        Cookie: cookie,
+        'X-Forwarded-For': 'sahte, ' + from,
+      },
+      ...(data && { method: 'POST', body: JSON.stringify(data) }),
+    })
+  const login = { email: 'yonetici@example.invalid', password: pass }
+  assert.equal((await call('login', login, '1.1.1.1', '', 'https://baska.example')).status, 403)
+  const res = await call('login', login, '1.1.1.1')
+  assert.equal(res.status, 200)
+  assert.match(res.headers.get('set-cookie'), /Secure/)
+  const state = await (await call('state', null, '1.1.1.1', res.headers.get('set-cookie').split(';')[0])).json()
+  assert.equal(state.me.role, 'admin')
+  assert.equal(state.demoEnabled, false)
+  assert.match(state.ice[0].urls, /^stun:/)
+  assert.ok(new DatabaseSync(join(dir, 'kopru.sqlite'), { readOnly: true }).prepare('SELECT 1 FROM users').get())
+  // One visitor reaching the limit must not lock out the others.
+  const bad = (n, from) => call('login', { email: 'x' + n + '@example.invalid', password: 'kisa' }, from)
+  const codes = []
+  for (let n = 0; n < 41; n++) codes.push((await bad(n, '2.2.2.2')).status)
+  assert.equal(codes.at(-1), 429)
+  assert.equal((await bad(99, '3.3.3.3')).status, 400)
+})

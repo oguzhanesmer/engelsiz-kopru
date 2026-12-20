@@ -231,8 +231,8 @@ export function LegalText() {
       </p>
       <h3>Saklanan bilgiler</h3>
       <p>
-        Bu yerel sürümde adın, e-postan, yazdıysan telefon numaran, şifre özetin, rolün ve seçtiğin
-        tercihler bu bilgisayardaki veritabanında saklanır. Talepler eşleştirme, mesajlar iletişim,
+        Adın, e-postan, yazdıysan telefon numaran, şifre özetin, rolün ve seçtiğin
+        tercihler uygulamanın sunucusundaki veritabanında saklanır. Talepler eşleştirme, mesajlar iletişim,
         belgeler yönetici kontrolü için kullanılır. Belge inceleme sonunda silinir. Hesabını silene
         kadar talep ve mesaj geçmişi saklanır. Şikâyet kayıtları hesap silindikten sonra da
         saklanır. Hakkında şikâyet varsa, aynı adresle açılan yeni hesabı tanımak için e-postanın

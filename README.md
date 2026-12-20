@@ -37,6 +37,18 @@ Her deneme oturumu ayrı bir bellek içi veritabanı kullanır. Çıkışta, ger
 - Destek bitince iki tarafa da kısa sorular sorulur. Yanıtları yalnızca yönetici görür.
 - E-posta sahipliği doğrulanmaz. Telefon numarası isteğe bağlıdır, SMS ile doğrulanmaz ve yalnızca girişte e-posta yerine kullanılabilir. Parola sıfırlama, Google ve Apple ile giriş henüz yoktur. Giriş ekranındaki düğmeler bunu belirten bir mesaj gösterir. Bu yerel sürümü gerçek kimlik, sağlık veya hukuk belgeleriyle kullanmayın.
 
+## Tam sürümü internette yayınlama
+
+Gerçek kayıt, iki telefon arasında talep ve görüntülü arama için sürekli açık bir Node.js sunucusu ve kalıcı disk gerekir. GitHub Pages ve Netlify bunu sağlamaz. Kökteki `Dockerfile` sunucuyu hazır paketler. Railway’de:
+
+1. GitHub hesabıyla giriş yapın, **New Project → Deploy from GitHub repo** ile bu depoyu seçin.
+2. Servise bir **Volume** ekleyin, bağlama yolu olarak `/data` yazın. Veritabanı ve şifreleme anahtarı burada kalır. Volume olmadan kayıtlar her güncellemede silinir.
+3. **Settings → Networking → Generate Domain** ile HTTPS adresi alın. Adres ve disk yolu kendiliğinden tanınır. Adresten sonra servisi yeniden yayınlayın.
+4. **Variables** bölümüne `ADMIN_EMAIL` ve `ADMIN_PASSWORD` ekleyin. İlk açılıştan sonra `ADMIN_PASSWORD` değişkenini silin.
+5. Mobil veri gibi farklı ağlarda görüntülü arama için Cloudflare **Realtime → TURN** anahtarı oluşturup `TURN_KEY_ID` ve `TURN_KEY_TOKEN` olarak ekleyin.
+
+`main` dalına gönderilen değişiklikler sunucuya kendiliğinden kurulur. Adresi bilen herkes kayıt olabilir.
+
 ## Yönetici ve isteğe bağlı servisler
 
 Gerçek yönetici rolü genel kayıt ekranından alınamaz. Sunucu kapalıyken proje klasöründe PowerShell 7 ile aşağıdaki ilk kurulumu yapabilirsiniz. İlk yönetici oluşturulduktan sonra aynı değişkenler yeni yönetici eklemez. Kayıtlı olmayan bir adres ve en az 10 karakterlik benzersiz bir parola kullanın. Gizli bilgileri kaynak koda koymayın.
@@ -54,11 +66,13 @@ try {
 | Değişken | İşlev |
 | --- | --- |
 | PORT | Varsayılan 4188 |
-| DATA_DIR | SQLite dosyası ve yerel anahtarın dizini. Varsayılan proje altındaki private klasörü |
+| HOST | Dinlenen ağ adresi. Varsayılan 127.0.0.1, Docker paketinde 0.0.0.0 |
+| DATA_DIR | SQLite dosyası ve yerel anahtarın dizini. Varsayılan proje altındaki private klasörü. Railway’de Volume yolu kendiliğinden kullanılır |
 | DEMO | off değeri örnek hesapları kapatır |
-| PUBLIC_ORIGIN | HTTPS ters vekil arkasında uygulamanın tam kökeni. Sonda eğik çizgi kullanmayın. Demo kapanır |
+| PUBLIC_ORIGIN | HTTPS ters vekil arkasında uygulamanın tam kökeni. Demo kapanır. Railway ve Render’da kendiliğinden belirlenir |
 | PUSH_CONTACT | Bildirim hizmetlerine iletilen iletişim adresi. mailto: veya https: ile başlamalıdır. Tanımlanmazsa HTTPS kökeni kullanılır |
 | ICE_SERVERS | WebRTC için JSON biçiminde RTCIceServer dizisi. Yalnızca tarayıcıya verilmesi güvenli, kısa ömürlü erişim bilgileri kullanın |
+| TURN_KEY_ID, TURN_KEY_TOKEN | Cloudflare TURN anahtarı. Farklı ağlardaki telefonların görüntülü aramada bağlanmasını sağlar. Kısa ömürlü erişim bilgileri sunucuda üretilir |
 | OLLAMA_MODEL | Sunucunun 127.0.0.1 adresinde 11434 portunda çalışan Ollama’daki yüklü model adı. Tanımlanmazsa asistan ve sadeleştirme kapalıdır |
 
 Yapay zekâ istemleri yalnızca kullanıcının onayından sonra yerel modele gönderilir. Sonuçlar hatalı olabilir. TİD veya resmî tercüme için kullanılmamalıdır. Kategori önerisi Türkçe anahtar sözcüklerle çalışır. Konuşma tanıma bazı tarayıcılarda sesi dış sağlayıcıya gönderebilir. TİD anlatımları pakette yoktur. Yönetici panelindeki **TİD videoları** sekmesi 17 konunun çekim metnini ve dosya adını listeler. Video (`tid-konu.mp4`) ile Türkçe altyazı (`tid-konu.vtt`) birlikte `public/` klasörüne konunca ilgili ekranda **TİD ile izle** düğmesi çıkar. Genel anlatımın adı `tid.mp4` ve `tid.vtt` olur. Çekim metinlerini yayımlamadan önce TİD uzmanına onaylatın.
@@ -66,7 +80,7 @@ Yapay zekâ istemleri yalnızca kullanıcının onayından sonra yerel modele g�
 ## Mimari ve erişim
 
 - React, TypeScript, yerel DM Sans yazı tipi (Apple cihazlarda sistem yazı tipi), Lucide, Leaflet ve esbuild kullanılır. `src/` arayüzü, `common.js` ortak seçimleri, `public/` tarayıcı paketini içerir. İlçe sınırları ve harita ayrı parçalardır ve yalnızca gerektiğinde indirilir. Sunucu metin dosyalarını Brotli veya gzip ile sıkıştırır, değişmeyen dosyaları yeniden göndermez.
-- Node.js HTTP sunucusu yalnızca 127.0.0.1 üzerinde dinler. `server/schema.sql` ilişkiler ve dizinleri, `server/store.mjs` yetkilendirme ve işlem kurallarını, `server/match.mjs` eşleştirmeyi, `server/security.mjs` oturum ve alan güvenliğini, `server/push.mjs` anlık bildirim şifrelemesini, `server/demo.mjs` örnek verileri tanımlar.
+- Node.js HTTP sunucusu yerelde yalnızca 127.0.0.1 üzerinde dinler. `server/hosting.mjs` internet yayınının adres, disk ve TURN ayarlarını okur. `server/schema.sql` ilişkiler ve dizinleri, `server/store.mjs` yetkilendirme ve işlem kurallarını, `server/match.mjs` eşleştirmeyi, `server/security.mjs` oturum ve alan güvenliğini, `server/push.mjs` anlık bildirim şifrelemesini, `server/demo.mjs` örnek verileri tanımlar.
 - `GET /api/state` oturuma göre filtrelenmiş talepleri ve bildirimleri, `GET /api/chat?id=…` yalnızca eşleşme katılımcılarına ait geçmişi döndürür. `GET /api/proof?id=…` belgeyi yalnızca yöneticiye indirir. `GET /api/clip?id=…` görüntülü mesajı yalnızca eşleşme katılımcılarına verir. Değişiklikler aynı kökenden JSON POST ile yapılır. Görüntülü mesaj doğrudan MP4 veya WebM olarak gönderilir. Kayıt ve girişten sonra gövdedeki actor oturum kullanıcısıyla eşleşmelidir.
 - Talep akışı create → accept → approve → send / share / signal → done işlemlerini izler. done randevu saatinden önce yapılamaz ve iki tarafın da onayını gerektirir. Karşı taraf yanıt vermezse destek, randevu bitişinden ve bildirimden en az 24 saat sonra tamamlanmış sayılır. undone tamamlama bildirimini geri alır. adjust arama ölçütlerini değiştirir. reject yeni aday arar. cancel talep sahibinden gelirse talebi kapatır, gönüllüden gelirse yeni gönüllü arar. Onaylanmış eşleşmede eski kayıt kapanır ve yeni gönüllü önceki mesajları göremesin diye talep yeni kayıtla aramaya döner. “Şimdi” talepleri 2 saat, planlı talepler randevu bitişine kadar aranır. Onaylanmayan kabul, “Şimdi” taleplerinde 30 dakika, planlı taleplerde 24 saat sonra düşer. block mevcut ilişkiyi keser. report incelemeye iletir. profile, proof, review, program, join, member ve delete işlemleri ayrıca rol ve sahiplik kontrolünden geçer.
 - Yaklaşık kuş uçuşu uzaklık, uygunluk, hizmet mesafesi, dil düzeyi, belge durumu, tür, kategori, çakışan talepler ve tahmini yol süresi dikkate alınır. Ulaşım süresi canlı trafik bilgisi içermez. İlk 20 uygun adaya uygulama içi bildirim üretilir. Kabul işlemi SQLite yazma işlemi ve koşullu güncellemeyle korunur. Sosyal etki ölçümleri kayıtlı verilerden hesaplanır. Gönüllü süresi tahminidir.

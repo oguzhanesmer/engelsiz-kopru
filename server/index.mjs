@@ -8,10 +8,12 @@ import { store } from './store.mjs'
 import { check, str, pick, password, phoneNumber, verify, token, digest } from './security.mjs'
 import { createDemo } from './demo.mjs'
 import { pusher, subscription } from './push.mjs'
+import { base, dataDir, ice, visitor } from './hosting.mjs'
 const root = fileURLToPath(new URL('../', import.meta.url))
-const dir = resolve(process.env.DATA_DIR || join(root, 'private'))
+const dir = resolve(dataDir || join(root, 'private'))
 mkdirSync(dir, { recursive: true, mode: 0o700 })
-const base = process.env.PUBLIC_ORIGIN
+if (base && !dataDir)
+  console.warn('DATA_DIR yok: kalıcı disk bağlanmazsa kayıtlar sunucu yenilenince silinir.')
 const push = pusher(
   join(dir, 'vapid.json'),
   process.env.PUSH_CONTACT || (base?.startsWith('https:') ? base : 'mailto:push@example.invalid'),
@@ -255,7 +257,7 @@ createServer(async (req, res) => {
       }
       issue('out')
     }
-    const ip = req.socket.remoteAddress
+    const ip = visitor(req)
     if (post && action === 'demo' && demoEnabled) {
       check(!u || demo, 'Önce hesabından çıkış yap.', 409)
       check(demos.size < 40, 'Deneme alanı dolu.', 429)
@@ -274,6 +276,7 @@ createServer(async (req, res) => {
       limit(ip + 'login', 40)
       const email = str(b.email, 5, 180).toLowerCase()
       // The sign-in field takes either an e-mail address or a phone number.
+      limit('account:' + email, 10)
       const byPhone = action === 'login' && !email.includes('@')
       check(byPhone || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 'E-posta geçersiz.', 400)
       let id
@@ -331,7 +334,7 @@ createServer(async (req, res) => {
         pushKey: demo ? null : push.publicKey,
         demo: !!demo,
         demoEnabled,
-        ice: process.env.ICE_SERVERS ? JSON.parse(process.env.ICE_SERVERS) : [],
+        ice: demo ? [] : await ice(),
         ai: !!process.env.OLLAMA_MODEL,
         tid: guides(),
       })
@@ -481,4 +484,11 @@ createServer(async (req, res) => {
       e.codeHTTP || 500,
     )
   }
-}).listen(port, '127.0.0.1', () => console.log('Engelsiz Köprü · http://127.0.0.1:' + port))
+}).listen(port, process.env.HOST || '127.0.0.1', () =>
+  console.log('Engelsiz Köprü · ' + (base || 'http://127.0.0.1:' + port)),
+)
+// Hosting services stop the old copy this way before starting a new one.
+process.on('SIGTERM', () => {
+  real.db.close()
+  process.exit(0)
+})
