@@ -37,7 +37,7 @@ npm run build
 
 Web derlemesi `public/app.js`, `public/app.css` ve `public/chunk-*.js` dosyalarını, iPhone derlemesi `ios/Web/app.js` ve `ios/Web/app.css` dosyalarını üretir. Kaynakları düzenleyin ve derlemeden sonra sayfayı yenileyin. Web sunucusu değiştiyse yeniden başlatın. Terminalden `npm start` varsayılan olarak 4188 portunu kullanır. PowerShell’de 4190 için önce `$env:PORT = '4190'` çalıştırın.
 
-İki arayüz aynı tasarımı ayrı kaynak ağaçlarında kullanır. `ios/WebSource/src/style.css`, kökteki `src/style.css` ile yalnızca iki görsel yolunda ayrılır. Stil değişikliklerini ikisine de uygulayın. `main` dalına gönderilen her değişiklikte `.github/workflows/pages.yml` iPhone demosunu derler ve GitHub Pages’te yayınlar. iPhone demosunda giriş ve kayıt, görüntülü arama, video mesaj, TİD videoları ve geri bildirim yoktur. İkisini de etkileyen değişikliklerde iPhone’a özgü göreli görsel yollarını, cihaz içi veritabanını ve izinleri koruyun. Xcode kurulumu için [ios/KURULUM.txt](ios/KURULUM.txt) dosyasına bakın.
+İki arayüz aynı tasarımı ayrı kaynak ağaçlarında kullanır. `ios/WebSource/src/style.css`, kökteki `src/style.css` ile yalnızca iki görsel yolunda ayrılır. Stil değişikliklerini ikisine de uygulayın. `main` dalına gönderilen her değişiklikte `.github/workflows/pages.yml` iPhone demosunu derler ve GitHub Pages’te yayınlar. iPhone demosunda çıkış yapılınca `ios/WebSource/src/welcome.tsx` açılır ve örnek hesap seçilir. Gerçek giriş ve kayıt, görüntülü arama, video mesaj, TİD videoları ve geri bildirim yoktur. İkisini de etkileyen değişikliklerde iPhone’a özgü göreli görsel yollarını, cihaz içi veritabanını ve izinleri koruyun. Xcode kurulumu için [ios/KURULUM.txt](ios/KURULUM.txt) dosyasına bakın.
 
 ## Görsel kontrol ve paylaşım
 

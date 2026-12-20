@@ -3,6 +3,7 @@ import {
   Accessibility,
   UserRound,
   MessageSquareMore,
+  LogOut,
   RotateCcw,
   CircleHelp,
   ShieldCheck,
@@ -93,6 +94,10 @@ export function Profile() {
         <Tile icon={ShieldLock} label="Gizlilik ve güvenlik" to="privacy" />
         <Tile icon={CircleHelp} label="Yardım merkezi" to="help" />
       </div>
+      <button className="primary" onClick={() => act('logout', {}, 'welcome')}>
+        <LogOut size={20} />
+        Çıkış yap
+      </button>
       <button
         className="outline"
         onClick={async () =>
@@ -496,9 +501,10 @@ export function Help() {
   )
 }
 export function Emergency() {
+  const { d } = useApp()
   return (
     <div className="stack">
-      <Title>Acil durum</Title>
+      <Title back={d.me ? 'home' : 'welcome'}>Acil durum</Title>
       <div className="card stack alarmCard">
         <span className="symbol">
           <TriangleAlert size={26} />

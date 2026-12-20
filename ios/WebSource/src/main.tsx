@@ -51,6 +51,7 @@ import {
 } from './account'
 import { Admin, Programs, Proof } from './groups'
 import { Chat } from './chat'
+import { Welcome } from './welcome'
 import { preferences } from './preferences'
 import 'leaflet/dist/leaflet.css'
 import './style.css'
@@ -314,6 +315,7 @@ function Content({ page, id }) {
   if (page === 'emergency') return <Emergency />
   if (page === 'help') return <Help />
   if (page === 'cards') return <Cards />
+  if (!d.me) return <Welcome />
   if (page === 'detail' || page === 'chat')
     return !ticket ? (
       <>
@@ -438,7 +440,7 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    if (['home', 'profile'].includes(page)) hub.last = page
+    if (['home', 'profile', 'welcome'].includes(page)) hub.last = page
     document.querySelector('main')?.focus({ preventScroll: true })
     document.title =
       (document.querySelector('h1')?.textContent || 'Ana sayfa') + ' · Engelsiz Köprü'
@@ -487,7 +489,7 @@ function App() {
       >
         <Content page={page} id={Number(n)} />
       </main>
-      <TabBar page={page} />
+      {d.me && <TabBar page={page} />}
       <div className={message ? 'toast' : ''} role="status" aria-live="polite">
         {message}
       </div>

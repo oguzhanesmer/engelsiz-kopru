@@ -1,5 +1,6 @@
 import init from 'sql.js/dist/sql-wasm-inline.js'
 import { createDemo } from './demo.mjs'
+// The role is 0 after signing out. The records stay until a reset.
 let store,
   role = 1
 const initialized = init().then((SQL) => {
@@ -9,6 +10,9 @@ const initialized = init().then((SQL) => {
 export async function api(path, body = {}) {
   await initialized
   const [action, params] = path.split('?')
+  if (!role && action === 'state')
+    return { me: null, demo: true, demoEnabled: true, requests: [], nearby: [], alerts: [], blocks: [] }
+  if (!role && action !== 'switch') throw new Error('Önce bir örnek hesap seç.')
   if (action === 'state') {
     store.sweep()
     store.remind()
@@ -25,7 +29,11 @@ export async function api(path, body = {}) {
     const id = Number(new URLSearchParams(params).get('id'))
     return { messages: store.chat(store.user(role), id), signals: [] }
   }
-  if (body.actor !== role) throw new Error('Rol değişti. Yeniden dene.')
+  if (role && body.actor !== role) throw new Error('Rol değişti. Yeniden dene.')
+  if (action === 'logout') {
+    role = 0
+    return {}
+  }
   if (action === 'reset') {
     store.db.close()
     role = 1

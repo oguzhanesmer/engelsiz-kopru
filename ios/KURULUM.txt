@@ -59,6 +59,8 @@ parolanızı veya doğrulama kodunu kimseye göndermeyin.
   rolüne dönüp eşleşmeyi onaylayın. Bir mesaj yazın. Diğer role geçip yanıtlayın.
 • Destek bitince talep ayrıntılarından Desteği tamamla seçin. Diğer role geçip
   Tamamlandığını onayla düğmesine basın. Randevu saatinden önce tamamlanamaz.
+• Profil → Çıkış yap karşılama ekranını açar. Oradan örnek bir hesapla yeniden
+  girilir. Kayıtlar silinmez.
 • Profil → Denemeyi sıfırla örnek oturumu baştan başlatır. Gerçek kişisel bilgi
   girmeyin. Uygulama veya web içeriği kapanırsa geçici kayıtlar sıfırlanır.
 • İletişim kartları, talep takibi ve örnek roller cihazda çalışır. Harita,
