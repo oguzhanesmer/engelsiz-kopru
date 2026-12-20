@@ -26,6 +26,7 @@ export function Chat({ r }: { r: Ticket }) {
     active = r.state === 'active'
   const [text, T] = useState(''),
     [messages, M] = useState<Message[]>([]),
+    [loaded, setLoaded] = useState(false),
     [offline, O] = useState(false)
   const [status, S] = useState(''),
     [incoming, I] = useState(''),
@@ -77,6 +78,7 @@ export function Chat({ r }: { r: Ticket }) {
         if (!alive) return
         O(false)
         M(data.messages)
+        setLoaded(true)
         const m = data.messages.at(-1)
         if (m && m.id > read && !document.hidden) {
           await api('read', { id, last: m.id, actor: me.id })
@@ -244,6 +246,9 @@ export function Chat({ r }: { r: Ticket }) {
         <Empty>Mesajlaşmak için onaylanmış eşleşme gerekir.</Empty>
       </>
     )
+  // Ready-made openers help with the first message only.
+  const suggest = loaded && !messages.some((m) => m.uid === me.id)
+  const canFilm = canRecord && !status
   const dateOf = (n: number) => new Date(n).toDateString()
   return (
     <>
@@ -381,19 +386,22 @@ export function Chat({ r }: { r: Ticket }) {
       </div>
       {active ? (
         <>
-          <div className="quickReplies">
-            {canRecord && !status && (
-              <button className="chip" onClick={() => setRecording(true)}>
-                <Hand size={18} />
-                Video mesaj çek
-              </button>
-            )}
-            {['Merhaba!', 'Yoldayım.', 'Girişteyim.', 'Teşekkürler.'].map((x) => (
-              <button key={x} className="chip" onClick={() => T(x)}>
-                {x}
-              </button>
-            ))}
-          </div>
+          {(canFilm || suggest) && (
+            <div className="quickReplies">
+              {canFilm && (
+                <button className="chip" onClick={() => setRecording(true)}>
+                  <Hand size={18} />
+                  Video mesaj çek
+                </button>
+              )}
+              {suggest &&
+                ['Merhaba!', 'Yoldayım.', 'Girişteyim.', 'Teşekkürler.'].map((x) => (
+                  <button key={x} className="chip" onClick={() => T(x)}>
+                    {x}
+                  </button>
+                ))}
+            </div>
+          )}
           <div className="chatFoot">
             <form
               className="composer"

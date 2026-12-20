@@ -9,7 +9,8 @@ export function Chat({ r }: { r: Ticket }) {
     id = r.id,
     active = r.state === 'active'
   const [text, T] = useState(''),
-    [messages, M] = useState<Message[]>([])
+    [messages, M] = useState<Message[]>([]),
+    [loaded, setLoaded] = useState(false)
   const log = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!r.peer || (!active && !r.last)) return
@@ -18,6 +19,7 @@ export function Chat({ r }: { r: Ticket }) {
       .then(({ messages }) => {
         if (closed) return
         M(messages)
+        setLoaded(true)
         const last = messages.at(-1)?.id
         if (last && r.unread)
           api('read', { actor: me.id, id, last }).catch(() =>
@@ -42,6 +44,8 @@ export function Chat({ r }: { r: Ticket }) {
         <Empty>Mesajlaşmak için onaylanmış eşleşme gerekir.</Empty>
       </>
     )
+  // Ready-made openers help with the first message only.
+  const suggest = loaded && !messages.some((m) => m.uid === me.id)
   const dateOf = (n: number) => new Date(n).toDateString()
   return (
     <>
@@ -82,13 +86,15 @@ export function Chat({ r }: { r: Ticket }) {
       </div>
       {active ? (
         <>
-          <div className="quickReplies">
-            {['Merhaba!', 'Yoldayım.', 'Girişteyim.', 'Teşekkürler.'].map((x) => (
-              <button key={x} className="chip" onClick={() => T(x)}>
-                {x}
-              </button>
-            ))}
-          </div>
+          {suggest && (
+            <div className="quickReplies">
+              {['Merhaba!', 'Yoldayım.', 'Girişteyim.', 'Teşekkürler.'].map((x) => (
+                <button key={x} className="chip" onClick={() => T(x)}>
+                  {x}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="chatFoot">
             <form
               className="composer"
