@@ -64,14 +64,13 @@ const problems = {
   kapali: 'Bu hesap kapalı.',
 }
 const brands = { google: ['Google', GoogleMark], apple: ['Apple', AppleMark] } as const
-/** Only the providers whose keys the server has. */
+/** The providers whose keys the server has. Apple is announced before it is available. */
 function Providers() {
-  const { d } = useApp()
-  if (!d.providers?.length) return null
+  const { d, toast } = useApp()
   return (
     <>
       <div className="or">veya</div>
-      {d.providers.map((name) => {
+      {d.providers?.map((name) => {
         const [label, Mark] = brands[name]
         return (
           <a key={name} className="outline pillBtn" href={'/api/oauth-' + name}>
@@ -80,6 +79,18 @@ function Providers() {
           </a>
         )
       })}
+      {!d.providers?.includes('apple') && (
+        <button
+          type="button"
+          className="outline pillBtn"
+          onClick={() =>
+            toast('Apple ile giriş henüz açık değil. Diğer seçeneklerle devam edebilirsin.')
+          }
+        >
+          <AppleMark />
+          Apple ile devam et
+        </button>
+      )}
     </>
   )
 }
