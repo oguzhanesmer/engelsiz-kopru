@@ -18,6 +18,7 @@ import { ask } from './ui'
 import { Recognition } from './account'
 import { CallAlert, answering } from './call'
 import { Recorder, canRecord } from './recorder'
+import { camera as cameraSize, lowDelay, reachable, smooth } from './stream'
 type Message = { clip: number; uid: number; id: number; sent: number; content: string; seen: boolean }
 export function Chat({ r }: { r: Ticket }) {
   const { d, act, toast, busy } = useApp(),
@@ -44,6 +45,7 @@ export function Chat({ r }: { r: Ticket }) {
     front = useRef(true),
     rec = useRef<any>(null),
     generation = useRef(0)
+  const hasRelay = d.ice.some((x) => [x.urls].flat().some((u) => /^turns?:/.test(u)))
   const signal = (kind, signal = 'end') => api('signal', { id, actor: me.id, kind, signal })
   function stop(tell = true) {
     generation.current++
@@ -69,8 +71,12 @@ export function Chat({ r }: { r: Ticket }) {
     let alive = true,
       polling = false,
       after = 0,
-      read = 0
+      read = 0,
+      turn = 0
     async function poll() {
+      // Twice as often while a call is being set up.
+      const dialling = pc.current && pc.current.connectionState !== 'connected'
+      if (turn++ % 2 && !dialling) return
       if (polling || (document.hidden && !pc.current)) return
       polling = true
       try {
@@ -109,7 +115,7 @@ export function Chat({ r }: { r: Ticket }) {
       }
     }
     poll()
-    const interval = setInterval(poll, 1100)
+    const interval = setInterval(poll, 500)
     return () => {
       alive = false
       clearInterval(interval)
@@ -141,7 +147,7 @@ export function Chat({ r }: { r: Ticket }) {
     S('Kamera izni bekleniyor…')
     I('')
     try {
-      const video = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
+      const video = { facingMode: 'user', ...cameraSize }
       const media = await navigator.mediaDevices
         .getUserMedia({ video, audio: true })
         .catch(() => navigator.mediaDevices.getUserMedia({ video, audio: false }))
@@ -151,6 +157,7 @@ export function Chat({ r }: { r: Ticket }) {
         return
       }
       stream.current = media
+      smooth(media.getVideoTracks()[0])
       front.current = true
       if (local.current) local.current.srcObject = media
       const c = (pc.current = new RTCPeerConnection({ iceServers: d.ice }))
@@ -159,6 +166,7 @@ export function Chat({ r }: { r: Ticket }) {
         if (remote.current) remote.current.srcObject = e.streams[0]
       }
       c.onconnectionstatechange = () => {
+        if (c.connectionState === 'connected') lowDelay(c)
         S(
           (
             {
@@ -172,16 +180,7 @@ export function Chat({ r }: { r: Ticket }) {
       }
       if (offer) await c.setRemoteDescription(JSON.parse(offer))
       await c.setLocalDescription(offer ? await c.createAnswer() : await c.createOffer())
-      if (c.iceGatheringState !== 'complete')
-        await new Promise<void>((resolve) => {
-          const timer = setTimeout(resolve, 5000)
-          c.onicegatheringstatechange = () => {
-            if (c.iceGatheringState === 'complete') {
-              clearTimeout(timer)
-              resolve()
-            }
-          }
-        })
+      await reachable(c, hasRelay)
       if (generation.current !== ticket) return
       S(offer ? 'Bağlanıyor…' : 'Yanıt bekleniyor…')
       await signal(offer ? 'answer' : 'offer', JSON.stringify(c.localDescription))
@@ -202,7 +201,7 @@ export function Chat({ r }: { r: Ticket }) {
   async function flip() {
     try {
       const media = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { exact: front.current ? 'environment' : 'user' } },
+        video: { facingMode: { exact: front.current ? 'environment' : 'user' }, ...cameraSize },
       })
       const next = media.getVideoTracks()[0]
       if (!stream.current || !pc.current) {
@@ -211,6 +210,7 @@ export function Chat({ r }: { r: Ticket }) {
       }
       const prev = stream.current.getVideoTracks()[0]
       next.enabled = prev.enabled
+      smooth(next)
       await pc.current
         .getSenders()
         .find((x) => x.track?.kind === 'video')!
@@ -355,7 +355,7 @@ export function Chat({ r }: { r: Ticket }) {
             Görüşme kaydedilmez. Doğrudan bağlantı ağ adresini karşı tarafa gösterebilir.{' '}
             {d.demo
               ? 'Demo hesaplar tek oturumludur. Görüşme için iki ayrı kayıtlı hesap kullan.'
-              : !d.ice.some((x) => [x.urls].flat().some((u) => /^turns?:/.test(u)))
+              : !hasRelay
                 ? 'Aktarım sunucusu tanımlı değil. Farklı ağlarda bağlantı kurulamayabilir.'
                 : ''}{' '}
             <a href={'#detail/' + id}>Şikâyet et veya engelle</a>

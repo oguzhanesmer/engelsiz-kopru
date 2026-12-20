@@ -1978,9 +1978,6 @@ main section:not(.stack) > * + .note {
   border-radius: 16px;
   background: #000;
 }
-.recorder .mirror {
-  transform: scaleX(-1);
-}
 .recorder progress {
   width: 100%;
   accent-color: #f5a524;
