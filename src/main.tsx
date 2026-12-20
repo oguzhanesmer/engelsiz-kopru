@@ -1,6 +1,7 @@
 import { resolveSavedArea } from './location.js'
 import { HomeTop, Hero, Services } from './Actions'
 import { createRoot } from 'react-dom/client'
+import { appReady } from './splash'
 import { useState, useEffect, useRef } from 'react'
 import {
   ClipboardList,
@@ -488,6 +489,9 @@ function App() {
     document.title =
       (document.querySelector('h1')?.textContent || 'Ana sayfa') + ' · Engelsiz Köprü'
   }, [route, d?.me?.id, !d])
+  useEffect(() => {
+    if (d || error) appReady()
+  }, [!d, error])
   if (!d)
     return (
       <div className="loading" data-page="loading">
