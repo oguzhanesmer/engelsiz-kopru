@@ -8,6 +8,7 @@ import {
   CircleHelp,
   ShieldCheck,
   Volume2,
+  VolumeX,
   X,
   Trash2,
   Mic,
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react'
 import { roles } from '../common'
 import { MeCard } from './photo'
+import { useSpeech } from './speech'
 import { ask } from './ui'
 import { preferences } from './preferences'
 import {
@@ -246,27 +248,39 @@ const phrases = [
   writeHere,
   'Yardımınıza ihtiyacım var.',
 ]
-function speak(text: string) {
-  if (!text || !window.speechSynthesis) return
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'tr-TR'
-  window.speechSynthesis.cancel()
-  window.speechSynthesis.speak(utterance)
+function ReadAloud({ text, speech, className }) {
+  return (
+    <div className="readAloud">
+      <button
+        className={className}
+        disabled={!text.trim()}
+        onClick={() => (speech.reading ? speech.stop() : speech.read(text))}
+      >
+        {speech.reading ? <VolumeX /> : <Volume2 />}
+        {speech.reading ? 'Okumayı durdur' : 'Sesli oku'}
+      </button>
+      <p className="speechNote" role="status">
+        {speech.note}
+      </p>
+    </div>
+  )
 }
 export function Cards() {
   const { d, act, busy } = useApp(),
     [text, set] = useState(''),
     [reply, write] = useState(''),
     area = useRef<HTMLTextAreaElement>(null),
-    dialog = useRef<HTMLDialogElement>(null)
+    dialog = useRef<HTMLDialogElement>(null),
+    speech = useSpeech()
   function show(t) {
     set(t)
     dialog.current?.showModal()
+    speech.read(t)
   }
   return (
     <div className="stack">
       <Title back={hub.last}>İletişim kartları</Title>
-      <p>Bir ifadeye dokun ve ekranı karşındaki kişiye göster.</p>
+      <p>Bir ifadeye dokun: ekranda büyük görünür ve sesli okunur.</p>
       {d.me && (
         <form
           className="composer"
@@ -310,7 +324,7 @@ export function Cards() {
       <dialog
         className={'bigCard' + (text === writeHere ? ' writing' : '')}
         ref={dialog}
-        onClose={() => window.speechSynthesis?.cancel()}
+        onClose={speech.stop}
       >
         <div>
           <button className="round" aria-label="Kapat" onClick={() => dialog.current?.close()}>
@@ -339,12 +353,7 @@ export function Cards() {
               </button>
             </>
           )}
-          {!!window.speechSynthesis && (
-            <button className="primary pillBtn" onClick={() => speak(text)}>
-              <Volume2 />
-              Sesli oku
-            </button>
-          )}
+          <ReadAloud text={text} speech={speech} className="primary pillBtn" />
         </div>
       </dialog>
     </div>
@@ -358,11 +367,11 @@ export function Tools() {
     [result, R] = useState(''),
     [listening, L] = useState(false),
     [busy, B] = useState(false)
-  const rec = useRef<any>(null)
+  const rec = useRef<any>(null),
+    speech = useSpeech()
   useEffect(
     () => () => {
       rec.current?.abort()
-      window.speechSynthesis?.cancel()
     },
     [],
   )
@@ -417,12 +426,7 @@ export function Tools() {
           ) : (
             <p>Tarayıcı konuşma tanımayı desteklemiyor.</p>
           )}
-          {window.speechSynthesis && (
-            <button className="outline" disabled={!text} onClick={() => speak(text)}>
-              <Volume2 />
-              Sesli oku
-            </button>
-          )}
+          <ReadAloud text={text} speech={speech} className="outline" />
         </div>
         <Note>
           Otomatik sonuçlar yanlış olabilir. Yapay zekâ profesyonel tercümanın yerini tutmaz. Hassas
