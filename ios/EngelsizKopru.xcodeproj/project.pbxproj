@@ -1,0 +1,141 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+/* Begin PBXBuildFile section */
+ EB0000000000000000000009 /* EngelsizKopru.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0000000000000000000006 /* EngelsizKopru.swift */; };
+ EB000000000000000000000A /* Web in Resources */ = {isa = PBXBuildFile; fileRef = EB0000000000000000000007 /* Web */; };
+ EB000000000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EB0000000000000000000008 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+ EB0000000000000000000006 /* EngelsizKopru.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngelsizKopru.swift; sourceTree = "<group>"; };
+ EB0000000000000000000007 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
+ EB0000000000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+ EB0000000000000000000005 /* EngelsizKopru.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EngelsizKopru.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+ EB000000000000000000000E /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+ EB0000000000000000000003 = {isa = PBXGroup; children = (EB0000000000000000000006, EB0000000000000000000007, EB0000000000000000000008, EB0000000000000000000004,); sourceTree = "<group>"; };
+ EB0000000000000000000004 /* Products */ = {isa = PBXGroup; children = (EB0000000000000000000005,); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+ EB0000000000000000000002 /* EngelsizKopru */ = {isa = PBXNativeTarget; buildConfigurationList = EB0000000000000000000010; buildPhases = (EB000000000000000000000C, EB000000000000000000000E, EB000000000000000000000D,); buildRules = (); dependencies = (); name = EngelsizKopru; productName = EngelsizKopru; productReference = EB0000000000000000000005; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+ EB0000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; TargetAttributes = { EB0000000000000000000002 = { CreatedOnToolsVersion = 16.0; ProvisioningStyle = Automatic; }; }; }; buildConfigurationList = EB000000000000000000000F; compatibilityVersion = "Xcode 14.0"; developmentRegion = tr; hasScannedForEncodings = 0; knownRegions = (tr, en, Base,); mainGroup = EB0000000000000000000003; productRefGroup = EB0000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (EB0000000000000000000002 /* EngelsizKopru */,); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+ EB000000000000000000000D /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (EB000000000000000000000A, EB000000000000000000000B,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+ EB000000000000000000000C /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (EB0000000000000000000009,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+ EB0000000000000000000011 /* Debug */ = { isa = XCBuildConfiguration;
+ buildSettings = {
+ ALWAYS_SEARCH_USER_PATHS = NO;
+ CLANG_ENABLE_MODULES = YES;
+ CLANG_ENABLE_OBJC_ARC = YES;
+ ENABLE_USER_SCRIPT_SANDBOXING = YES;
+ IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+ SDKROOT = iphoneos;
+ DEBUG_INFORMATION_FORMAT = dwarf;
+ ENABLE_TESTABILITY = YES;
+ ONLY_ACTIVE_ARCH = YES;
+ SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+ SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+ };
+ name = Debug;
+ };
+ EB0000000000000000000012 /* Release */ = { isa = XCBuildConfiguration;
+ buildSettings = {
+ ALWAYS_SEARCH_USER_PATHS = NO;
+ CLANG_ENABLE_MODULES = YES;
+ CLANG_ENABLE_OBJC_ARC = YES;
+ ENABLE_USER_SCRIPT_SANDBOXING = YES;
+ IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+ SDKROOT = iphoneos;
+ DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+ SWIFT_COMPILATION_MODE = wholemodule;
+ SWIFT_OPTIMIZATION_LEVEL = "-O";
+ VALIDATE_PRODUCT = YES;
+ };
+ name = Release;
+ };
+ EB0000000000000000000013 /* Debug */ = { isa = XCBuildConfiguration;
+ buildSettings = {
+ ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+ CODE_SIGN_STYLE = Automatic;
+ CURRENT_PROJECT_VERSION = 1;
+ GENERATE_INFOPLIST_FILE = YES;
+ INFOPLIST_KEY_CFBundleDisplayName = "Engelsiz Köprü";
+ INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
+ INFOPLIST_KEY_NSCameraUsageDescription = "Onayladığın görüntülü destek görüşmesinde yüzünü ve el hareketlerini göstermek ve istersen profil fotoğrafı çekmek için kamera kullanılır.";
+ INFOPLIST_KEY_NSMicrophoneUsageDescription = "Görüşmelerde ses iletmek ve izin verirsen konuşmayı yazıya dönüştürmek için mikrofon kullanılır.";
+ INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Konumunu kullanmayı seçersen yakınındaki destekleri belirlemek için konumun alınır.";
+ INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "İzin verdiğinde konuşmaları yazıya dönüştürmek için kullanılır.";
+ INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Yapılandırdığın yerel destek sunucusuna bağlanmak için gerekir.";
+ INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+ INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+ INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+ INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+ LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+ MARKETING_VERSION = 1.0;
+ PRODUCT_BUNDLE_IDENTIFIER = org.engelsizkopru.demo.pilot733a96;
+ PRODUCT_NAME = "$(TARGET_NAME)";
+ SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+ SUPPORTS_MACCATALYST = NO;
+ SWIFT_VERSION = 5.0;
+ TARGETED_DEVICE_FAMILY = 1;
+ };
+ name = Debug;
+ };
+ EB0000000000000000000014 /* Release */ = { isa = XCBuildConfiguration;
+ buildSettings = {
+ ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+ CODE_SIGN_STYLE = Automatic;
+ CURRENT_PROJECT_VERSION = 1;
+ GENERATE_INFOPLIST_FILE = YES;
+ INFOPLIST_KEY_CFBundleDisplayName = "Engelsiz Köprü";
+ INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
+ INFOPLIST_KEY_NSCameraUsageDescription = "Onayladığın görüntülü destek görüşmesinde yüzünü ve el hareketlerini göstermek ve istersen profil fotoğrafı çekmek için kamera kullanılır.";
+ INFOPLIST_KEY_NSMicrophoneUsageDescription = "Görüşmelerde ses iletmek ve izin verirsen konuşmayı yazıya dönüştürmek için mikrofon kullanılır.";
+ INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Konumunu kullanmayı seçersen yakınındaki destekleri belirlemek için konumun alınır.";
+ INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "İzin verdiğinde konuşmaları yazıya dönüştürmek için kullanılır.";
+ INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Yapılandırdığın yerel destek sunucusuna bağlanmak için gerekir.";
+ INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+ INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+ INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+ INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+ LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+ MARKETING_VERSION = 1.0;
+ PRODUCT_BUNDLE_IDENTIFIER = org.engelsizkopru.demo.pilot733a96;
+ PRODUCT_NAME = "$(TARGET_NAME)";
+ SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+ SUPPORTS_MACCATALYST = NO;
+ SWIFT_VERSION = 5.0;
+ TARGETED_DEVICE_FAMILY = 1;
+ };
+ name = Release;
+ };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+ EB000000000000000000000F = {isa = XCConfigurationList; buildConfigurations = (EB0000000000000000000011, EB0000000000000000000012,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ EB0000000000000000000010 = {isa = XCConfigurationList; buildConfigurations = (EB0000000000000000000013, EB0000000000000000000014,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+ };
+ rootObject = EB0000000000000000000001 /* Project object */;
+}

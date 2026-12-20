@@ -1,0 +1,93 @@
+ENGELSİZ KÖPRÜ   /   iPhone 13 deneme kurulumu
+
+Bu klasörü tüm içeriğiyle Mac’e kopyalayın. EngelsizKopru.xcodeproj dosyasını açın.
+Proje SwiftUI ve WKWebView kullanır. Web klasöründeki arayüz ile örnek SQLite
+veritabanı uygulamanın içindedir. Xcode kurulumu için Node.js, npm, ücretli üyelik
+ve Windows bilgisayarı gerekmez. Telefonunuzda iOS 16 veya daha yenisi olmalı.
+
+1   MAC’İ HAZIRLAYIN
+
+• iPhone’unuzdaki iOS sürümünü destekleyen Xcode’u Mac’te açın. İlk açılışta istenen
+  iOS platform desteğini ve bileşenlerini kurun. İmzalama için internet gerekir.
+• Kendi Apple Hesabınızı kullanmanız ileride kurulumu yenilemeyi kolaylaştırır.
+  Arkadaşınızın bilgisayarında mümkünse sizin için ayrı bir macOS kullanıcı hesabı
+  kullanın. Parolanızı paylaşmayın. Yalnızca Xcode → Settings → Apple Accounts
+  içinden oturum açmanız yeterli. Bazı Xcode sürümlerinde bölümün adı Accounts.
+• Proje Mac’teyken yalnızca .xcodeproj dosyasını başka yere taşımayın. Yanındaki
+  Web, Assets.xcassets ve EngelsizKopru.swift dosyalarıyla aynı klasörde kalmalı.
+
+2   TELEFONU EŞLEYİN
+
+• iPhone’un kilidini açın ve veri aktarabilen bir kabloyla Mac’e bağlayın.
+  Bu bilgisayara güvenme sorusunu yalnızca güvendiğiniz Mac’te onaylayın.
+• Xcode’da aygıtın eşleşmesini bekleyin. Gerekirse Window → Devices and Simulators
+  veya Device Hub bölümünü kullanın.
+• İstenirse iPhone’da Ayarlar → Gizlilik ve Güvenlik → Geliştirici Modu’nu açın.
+  Bu seçenek Xcode ile eşleştirmeye başladıktan sonra görünür. Yeniden başlatıp
+  ekrandaki onayı verin. Geliştirici Modu güvenlik korumalarını azaltır. Deneme
+  bitince kapatabilirsiniz. Kapalıyken Xcode ile yüklenen uygulama çalışmaz.
+
+3   UYGULAMAYI İMZALAYIN VE YÜKLEYİN
+
+• EngelsizKopru.xcodeproj dosyasını açın. Soldaki mavi proje simgesini seçin.
+  TARGETS → EngelsizKopru → Signing & Capabilities bölümüne gidin.
+• Automatically manage signing açık olsun. Team listesinden kendi adınızın
+  yanındaki Personal Team’i seçin. Xcode sorarsa Register Device seçin.
+• Bundle Identifier için kayıtlı ad hatası alırsanız son parçayı size özel
+  harf ve rakamlarla değiştirin. Örneğin org.engelsizkopru.demo.ek3984a.
+  Sonraki yüklemelerde aynı kimliği koruyun.
+• Üstte EngelsizKopru şemasını ve hedef olarak fiziksel iPhone 13’ünüzü seçin.
+  Product → Run veya ⌘R ile derleyin. Cihazın kilidini açık tutun.
+• Telefonda “Güvenilmeyen Geliştirici” uyarısı çıkarsa Ayarlar → Genel →
+  VPN ve Aygıt Yönetimi bölümünde yalnızca kendi geliştirici hesabınızı doğrulayın.
+• İlk denemeden sonra Xcode’daki durdur düğmesine basın. Telefonun ana ekranından
+  Engelsiz Köprü’yü yeniden açın. Örnek akışları kabloyu çıkarıp deneyebilirsiniz.
+
+Ücretsiz Personal Team imzası yedi gün sonra sona erer. Uygulamayı kullanmaya
+devam etmek için aynı projeyi ve aynı Apple Hesabını kullanıp Mac’ten tekrar
+⌘R ile yükleyin. Uygulamayı silmeniz gerekmez. İşiniz bitince arkadaşınızın
+Mac’inde Xcode’a eklediğiniz hesabı kaldırın. Ayrı kullanıcı hesabı kullandıysanız
+kişisel imza anahtarlarınızı o bilgisayarda bırakmayın. Özel anahtarları, Apple
+parolanızı veya doğrulama kodunu kimseye göndermeyin.
+
+4   TELEFONDA DENEYİN
+
+• İlk açılışta Zeynep’in örnek hesabı ve planlı hastane talebi görünür.
+• Şimdi destek iste → Karakol ve güvenlik bölümünden örnek bir kurum adı yazın.
+  Kadıköy merkezini kullanıp konum izni kutusunu işaretleyin. “Talep oluştur” düğmesine basın.
+• Profil → Rol Seçimi’nden Gönüllü rolüne geçin. Talebi kabul edin. Destek alan
+  rolüne dönüp eşleşmeyi onaylayın. Bir mesaj yazın. Diğer role geçip yanıtlayın.
+• Destek bitince talep ayrıntılarından Desteği tamamla seçin. Diğer role geçip
+  Tamamlandığını onayla düğmesine basın. Randevu saatinden önce tamamlanamaz.
+• Profil → Denemeyi sıfırla örnek oturumu baştan başlatır. Gerçek kişisel bilgi
+  girmeyin. Uygulama veya web içeriği kapanırsa geçici kayıtlar sıfırlanır.
+• İletişim kartları, talep takibi ve örnek roller cihazda çalışır. Harita,
+  harici yardım sayfaları ve bazı konuşma özellikleri internet gerektirebilir.
+  Konum izni vermek istemezseniz ilçe merkezi seçin. Acil durum düğmeleri gerçek
+  112 kanallarına yönlendirir. Deneme amacıyla arama veya ihbar yapmayın.
+
+5   CANLI KULLANIM VE SINIRLAR
+
+Varsayılan paket cihaz içi deneme sürümüdür. İçindeki örnek hesaplar sunucudaki
+kayıtlarla eşitlenmez. Gerçek üyelik, belge inceleme, farklı cihazlara mesaj
+ve görüntülü görüşme için erişilebilir bir HTTPS sunucusu gerekir. Önceki
+Windows sürümündeki 127.0.0.1 adresi iPhone’dan bilgisayara ulaşmaz.
+
+İleride kendi güvenilir sunucunuza geçmek için asıl Node.js sürümünü, geçerli
+bir HTTPS adresini ve PUBLIC_ORIGIN ayarını hazırlayın. EngelsizKopru.swift
+içindeki serverOrigin değerini bu adresle değiştirip yeniden derleyin. Yalnızca
+kendi uygulamanızı sunan HTTPS kökenini kullanın. Sonuna yol eklemeyin. Boş
+değer çevrimdışı demoyu açar. İnternete açık sunucu kurulmadı. Bağlı çalışma,
+WebRTC, kamera, mikrofon, GPS ve ses tanıma fiziksel iPhone’da doğrulanmadı.
+
+Arayüzü değiştiren geliştiriciler WebSource klasöründe Node.js 24 veya üstü ile
+npm ci, npm run check, npm test ve npm run build komutlarını kullanabilir.
+Bunlar ilk Xcode kurulumu için gerekli değildir. Son komut Web klasöründeki
+arayüzü yeniden derler. Bu pakette Xcode imzası veya hazır IPA bulunmaz.
+Windows’ta Swift sözdizimi, proje referansları, arayüz ve yerel mantık kontrol
+edildi. Xcode’da derleme ve cihaza imzalama Mac’te tamamlanmalıdır.
+
+Apple belgeleri
+https://developer.apple.com/help/account/basics/about-your-developer-account
+https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices
+https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device

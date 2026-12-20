@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "engelsiz-kopru",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/index.mjs"
+      ],
+      "port": 4190,
+      "env": {
+        "PORT": "4190"
+      }
+    }
+  ]
+}

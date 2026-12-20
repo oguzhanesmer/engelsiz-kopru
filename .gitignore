@@ -1,0 +1,17 @@
+node_modules/
+private/
+.env
+*.sqlite*
+*.key
+*.log
+
+.env.*
+*.db
+*.db-*
+*.pem
+*.p12
+*.mobileprovision
+xcuserdata/
+DerivedData/
+.DS_Store
+Thumbs.db

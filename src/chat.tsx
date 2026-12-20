@@ -1,0 +1,434 @@
+import { Fragment, useEffect, useRef, useState } from 'react'
+import {
+  Video,
+  VideoOff,
+  RefreshCw,
+  PhoneOff,
+  Maximize,
+  SendHorizontal,
+  Captions,
+  Mic,
+  MicOff,
+  Hand,
+  ChevronLeft,
+} from 'lucide-react'
+import { Ticket, api, useApp, Title, Peer, day, time, Empty } from './core'
+import { Share } from './requests'
+import { ask } from './ui'
+import { Recognition } from './account'
+import { CallAlert, answering } from './call'
+import { Recorder, canRecord } from './recorder'
+type Message = { clip: number; uid: number; id: number; sent: number; content: string; seen: boolean }
+export function Chat({ r }: { r: Ticket }) {
+  const { d, act, toast, busy } = useApp(),
+    me = d.me,
+    id = r.id,
+    active = r.state === 'active'
+  const [text, T] = useState(''),
+    [messages, M] = useState<Message[]>([]),
+    [offline, O] = useState(false)
+  const [status, S] = useState(''),
+    [incoming, I] = useState(''),
+    [camera, C] = useState(true),
+    [mic, A] = useState(true),
+    [caption, F] = useState(''),
+    [subtitles, U] = useState(false),
+    [recording, setRecording] = useState(false)
+  const log = useRef<HTMLDivElement>(null),
+    local = useRef<HTMLVideoElement>(null),
+    remote = useRef<HTMLVideoElement>(null),
+    stage = useRef<HTMLDivElement>(null)
+  const stream = useRef<MediaStream | null>(null),
+    pc = useRef<RTCPeerConnection | null>(null),
+    front = useRef(true),
+    rec = useRef<any>(null),
+    generation = useRef(0)
+  const signal = (kind, signal = 'end') => api('signal', { id, actor: me.id, kind, signal })
+  function stop(tell = true) {
+    generation.current++
+    if (tell && (pc.current || incoming)) signal('hang').catch(() => {})
+    rec.current?.abort()
+    rec.current = null
+    U(false)
+    F('')
+    stream.current?.getTracks().forEach((t) => t.stop())
+    stream.current = null
+    if (pc.current) {
+      pc.current.onconnectionstatechange = null
+      pc.current.close()
+      pc.current = null
+    }
+    S('')
+    I('')
+    C(true)
+    A(true)
+  }
+  useEffect(() => {
+    if (!r.peer || (!active && !r.last)) return
+    let alive = true,
+      polling = false,
+      after = 0,
+      read = 0
+    async function poll() {
+      if (polling || (document.hidden && !pc.current)) return
+      polling = true
+      try {
+        const data = await api('chat?id=' + id + '&after=' + after)
+        if (!alive) return
+        O(false)
+        M(data.messages)
+        const m = data.messages.at(-1)
+        if (m && m.id > read && !document.hidden) {
+          await api('read', { id, last: m.id, actor: me.id })
+          read = m.id
+        }
+        for (const x of data.signals) {
+          if (!alive || x.seq <= after || !active) continue
+          after = x.seq
+          // An offer left over from a call nobody answered must not ring again.
+          if (x.kind === 'offer' && !pc.current && x.seq > Date.now() - 55000) {
+            if (answering.id === id && answering.until > Date.now()) {
+              answering.id = 0
+              start(x.signal)
+            } else I(x.signal)
+          }
+          if (x.kind === 'hang') {
+            if (pc.current?.signalingState === 'have-local-offer') toast('Arama yanıtlanmadı.')
+            stop(false)
+          }
+          if (x.kind === 'answer' && pc.current?.signalingState === 'have-local-offer')
+            await pc.current.setRemoteDescription(JSON.parse(x.signal))
+          if (x.kind === 'caption' && pc.current) F(x.signal)
+        }
+      } catch {
+        if (alive) O(true)
+      } finally {
+        polling = false
+      }
+    }
+    poll()
+    const interval = setInterval(poll, 1100)
+    return () => {
+      alive = false
+      clearInterval(interval)
+      stop()
+    }
+  }, [id, active, me.id])
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [messages.length])
+  useEffect(() => {
+    if (caption) {
+      const t = setTimeout(() => F(''), 6000)
+      return () => clearTimeout(t)
+    }
+  }, [caption])
+  async function send(value: string) {
+    if (value.trim() && (await act('send', { id, text: value }))) T('')
+  }
+  async function start(offer = '') {
+    if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection)
+      return toast('Kamera ve güvenli tarayıcı bağlantısı gerekiyor.')
+    const ticket = ++generation.current
+    setRecording(false)
+    S('Kamera izni bekleniyor…')
+    I('')
+    try {
+      const video = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
+      const media = await navigator.mediaDevices
+        .getUserMedia({ video, audio: true })
+        .catch(() => navigator.mediaDevices.getUserMedia({ video, audio: false }))
+      A(media.getAudioTracks().length > 0)
+      if (generation.current !== ticket) {
+        media.getTracks().forEach((t) => t.stop())
+        return
+      }
+      stream.current = media
+      front.current = true
+      if (local.current) local.current.srcObject = media
+      const c = (pc.current = new RTCPeerConnection({ iceServers: d.ice }))
+      media.getTracks().forEach((t) => c.addTrack(t, media))
+      c.ontrack = (e) => {
+        if (remote.current) remote.current.srcObject = e.streams[0]
+      }
+      c.onconnectionstatechange = () => {
+        S(
+          (
+            {
+              connected: 'Bağlandı',
+              connecting: 'Bağlanıyor…',
+              failed: 'Bağlantı kurulamadı. Görüşmeyi kapatıp tekrar dene.',
+              disconnected: 'Bağlantı kesildi.',
+            } as any
+          )[c.connectionState] || 'Bekleniyor…',
+        )
+      }
+      if (offer) await c.setRemoteDescription(JSON.parse(offer))
+      await c.setLocalDescription(offer ? await c.createAnswer() : await c.createOffer())
+      if (c.iceGatheringState !== 'complete')
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, 5000)
+          c.onicegatheringstatechange = () => {
+            if (c.iceGatheringState === 'complete') {
+              clearTimeout(timer)
+              resolve()
+            }
+          }
+        })
+      if (generation.current !== ticket) return
+      S(offer ? 'Bağlanıyor…' : 'Yanıt bekleniyor…')
+      await signal(offer ? 'answer' : 'offer', JSON.stringify(c.localDescription))
+      if (!offer)
+        setTimeout(() => {
+          if (pc.current === c && c.signalingState === 'have-local-offer') {
+            stop()
+            toast('Görüşme yanıtlanmadı.')
+          }
+        }, 55000)
+    } catch {
+      if (ticket === generation.current) {
+        stop()
+        toast('Görüşme başlatılamadı. Kamera, mikrofon ve bağlantıyı kontrol et.')
+      }
+    }
+  }
+  async function flip() {
+    try {
+      const media = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { exact: front.current ? 'environment' : 'user' } },
+      })
+      const next = media.getVideoTracks()[0]
+      if (!stream.current || !pc.current) {
+        next.stop()
+        return
+      }
+      const prev = stream.current.getVideoTracks()[0]
+      next.enabled = prev.enabled
+      await pc.current
+        .getSenders()
+        .find((x) => x.track?.kind === 'video')!
+        .replaceTrack(next)
+      prev.stop()
+      stream.current.removeTrack(prev)
+      stream.current.addTrack(next)
+      front.current = !front.current
+      if (local.current) local.current.srcObject = stream.current
+    } catch {
+      toast('Diğer kamera kullanılamıyor.')
+    }
+  }
+  async function subtitlesToggle() {
+    if (subtitles) return rec.current?.stop()
+    if (
+      !(await ask(
+        'Konuşman tarayıcının tanıma hizmetine ve altyazı olarak karşı tarafa iletilecek. Kabul ediyor musun?',
+        'Altyazı gönder',
+      ))
+    )
+      return
+    // The call may have ended while the question was open.
+    if (!pc.current) return
+    const a = (rec.current = new Recognition())
+    a.lang = 'tr-TR'
+    a.continuous = true
+    a.onresult = (e) => signal('caption', e.results[e.resultIndex][0].transcript).catch(() => {})
+    a.onerror = () => toast('Otomatik altyazı kullanılamıyor.')
+    a.onend = () => U(false)
+    a.start()
+    U(true)
+  }
+  if (!r.peer || (!active && !r.last))
+    return (
+      <>
+        <Title back="messages">Mesajlar</Title>
+        <Empty>Mesajlaşmak için onaylanmış eşleşme gerekir.</Empty>
+      </>
+    )
+  const dateOf = (n: number) => new Date(n).toDateString()
+  return (
+    <>
+      <div className="chatHead">
+        <a className="backLink" href="#messages" aria-label="Mesajlara dön">
+          <ChevronLeft size={24} />
+        </a>
+        <h1 className="sr">{r.peer.name} ile mesajlar</h1>
+        <a className="chatPeer" href={'#detail/' + id}>
+          <Peer p={r.peer} />
+        </a>
+        {active && !status && !incoming && (
+          <button className="outline small" onClick={() => start()}>
+            <Video size={20} />
+            Görüntülü ara
+          </button>
+        )}
+      </div>
+      {incoming && (
+        <CallAlert peer={r.peer} answer={() => start(incoming)} reject={() => stop()} />
+      )}
+      {!!status && (
+        <div ref={stage} className="stage">
+          <div className="videos">
+            <video ref={remote} autoPlay playsInline />
+            <video ref={local} muted autoPlay playsInline />
+            {caption && <span>{caption}</span>}
+          </div>
+          <p role="status">{status}</p>
+          <div className="callBar">
+            <button
+              onClick={() => {
+                if (stream.current) {
+                  stream.current.getVideoTracks()[0].enabled = !camera
+                  C(!camera)
+                }
+              }}
+            >
+              <i>{camera ? <Video /> : <VideoOff />}</i>
+              {camera ? 'Kamerayı kapat' : 'Kamerayı aç'}
+            </button>
+            <button
+              onClick={() => {
+                if (!stream.current?.getAudioTracks().length)
+                  return toast('Mikrofon kullanılamıyor.')
+                if (stream.current) {
+                  stream.current.getAudioTracks()[0].enabled = !mic
+                  A(!mic)
+                  if (mic) rec.current?.stop()
+                }
+              }}
+            >
+              <i>{mic ? <Mic /> : <MicOff />}</i>
+              {mic ? 'Sesi kapat' : 'Sesi aç'}
+            </button>
+            <button onClick={flip}>
+              <i>
+                <RefreshCw />
+              </i>
+              Kamerayı çevir
+            </button>
+            {Recognition && (
+              <button onClick={subtitlesToggle} disabled={!mic} aria-pressed={subtitles}>
+                <i>
+                  <Captions />
+                </i>
+                {subtitles ? 'Altyazıyı durdur' : 'Altyazı gönder'}
+              </button>
+            )}
+            <button
+              onClick={() =>
+                document.fullscreenElement
+                  ? document.exitFullscreen()
+                  : stage.current?.requestFullscreen?.()
+              }
+            >
+              <i>
+                <Maximize />
+              </i>
+              Tam ekran
+            </button>
+            <button className="hang" onClick={() => stop()}>
+              <i>
+                <PhoneOff />
+              </i>
+              Bitir
+            </button>
+          </div>
+        </div>
+      )}
+      {offline && (
+        <p className="chatOffline" role="status">
+          Mesaj bağlantısı kesildi. Yeniden deneniyor…
+        </p>
+      )}
+      <div className="chatLog" ref={log} role="log" aria-label="Mesaj geçmişi" tabIndex={0}>
+        {active && (
+          <p className="callNote">
+            Görüşme kaydedilmez. Doğrudan bağlantı ağ adresini karşı tarafa gösterebilir.{' '}
+            {d.demo
+              ? 'Demo hesaplar tek oturumludur. Görüşme için iki ayrı kayıtlı hesap kullan.'
+              : !d.ice.length
+                ? 'Aktarım sunucusu tanımlı değil. Farklı ağlarda bağlantı kurulamayabilir.'
+                : ''}{' '}
+            <a href={'#detail/' + id}>Şikâyet et veya engelle</a>
+          </p>
+        )}
+        {messages.map((m, i) => (
+          <Fragment key={m.id}>
+            {(!i || dateOf(messages[i - 1].sent) !== dateOf(m.sent)) && (
+              <p className="dateMark">
+                {day(m.sent)} {time(m.sent)}
+              </p>
+            )}
+            <div className={'bubble ' + (m.uid === me.id ? 'mine' : '')}>
+              {m.clip ? (
+                <video
+                  src={'/api/clip?id=' + m.id}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label="Görüntülü mesaj"
+                />
+              ) : (
+                m.content
+              )}
+              <small>
+                {time(m.sent)}
+                {m.uid === me.id && (m.seen ? ' · Okundu' : ' · Gönderildi')}
+              </small>
+            </div>
+          </Fragment>
+        ))}
+        {!messages.length && <p className="dateMark">Henüz mesaj yok.</p>}
+      </div>
+      {active ? (
+        <>
+          <div className="quickReplies">
+            {canRecord && !status && (
+              <button className="chip" onClick={() => setRecording(true)}>
+                <Hand size={18} />
+                Video mesaj çek
+              </button>
+            )}
+            {['Merhaba!', 'Yoldayım.', 'Girişteyim.', 'Teşekkürler.'].map((x) => (
+              <button key={x} className="chip" onClick={() => T(x)}>
+                {x}
+              </button>
+            ))}
+          </div>
+          <div className="chatFoot">
+            <form
+              className="composer"
+              onSubmit={(e) => {
+                e.preventDefault()
+                send(text)
+              }}
+            >
+              <input
+                aria-label="Mesaj"
+                value={text}
+                onChange={(e) => T(e.target.value)}
+                maxLength={1500}
+                placeholder="Mesaj yaz…"
+                required
+              />
+              <button
+                className="primary square"
+                disabled={busy}
+                aria-label="Gönder"
+              >
+                <SendHorizontal size={22} />
+              </button>
+            </form>
+            <Share r={r} />
+          </div>
+          {recording && !status && <Recorder id={id} close={() => setRecording(false)} />}
+        </>
+      ) : (
+        <div className="chatFoot">
+          <a className="outline" href={'#detail/' + id}>
+            Bu destek kapandı. Ayrıntıları gör
+          </a>
+        </div>
+      )}
+    </>
+  )
+}

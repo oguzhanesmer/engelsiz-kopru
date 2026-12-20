@@ -1,0 +1,11 @@
+Türkiye - Subnational Administrative Boundaries (COD-AB, ADM2)
+Source: General Command of Mapping (obtained by Regional IM Working Group - Europe).
+Distributed by OCHA Field Information Services via HDX.
+https://data.humdata.org/dataset/cod-ab-tur
+Creative Commons Attribution 3.0 IGO (CC BY 3.0 IGO)
+https://creativecommons.org/licenses/by/3.0/igo/
+
+The district data in src/districts.js was adapted for Engelsiz Köprü from tur_admin2.geojson
+(version 1, updated 2026-12-18). Turkish names normalized, central districts labelled Merkez,
+multipolygons separated and coordinates rounded to 0.00001 degrees and delta encoded.
+These are approximate boundaries for display. No endorsement is implied.
