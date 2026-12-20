@@ -57,6 +57,11 @@ export function Hero() {
     )
   return (
     <button className="hero" onClick={() => go('new')}>
+      <svg className="bridgeArt" viewBox="0 0 170 96" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M0 101 Q103 -33 204 65 M0 116 Q103 -8 204 84" />
+        <path d="M44 51v15 M65 35v16 M86 24v16 M107 18v16 M128 17v16 M149 21v15" />
+        <path className="bridgeLight" pathLength="1" d="M0 101 Q103 -33 204 65" />
+      </svg>
       <span className="heroIcon">
         <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
           <circle cx="14" cy="14" r="6" fill="currentColor" />
@@ -81,8 +86,9 @@ export function Hero() {
 function PlanArt() {
   const cells = Array.from({ length: 28 }, (_, i) => i)
   return (
-    <svg className="art" viewBox="0 0 150 58" aria-hidden="true">
+    <svg className="art planArt" viewBox="0 0 150 58" aria-hidden="true">
       <path
+        pathLength="1"
         d="M1 48c10-7 16 5 26-3s14-15 26-6 22-14 34-22"
         fill="none"
         stroke="#c9ccda"
@@ -103,6 +109,7 @@ function PlanArt() {
           cx={98 + (i % 7) * 7}
           cy={25 + Math.floor(i / 7) * 8.5}
           r={i === 11 ? 3.6 : 1.1}
+          className={i === 11 ? 'planDate' : undefined}
           fill={i === 11 ? '#1d3fbb' : '#b9bdcd'}
         />
       ))}
@@ -111,11 +118,12 @@ function PlanArt() {
 }
 function VideoArt() {
   return (
-    <svg className="art" viewBox="0 0 150 58" aria-hidden="true" strokeLinecap="round">
+    <svg className="art videoArt" viewBox="0 0 150 58" aria-hidden="true" strokeLinecap="round">
       <path d="M1 29h40M109 29h40" stroke="#cfd2de" strokeWidth="1.5" />
       {[6, 12, 8, 18, 28, 22, 10, 16, 8, 12, 5].map((h, i) => (
         <path
           key={i}
+          style={{ animationDelay: 280 + i * 38 + 'ms' }}
           d={`M${47 + i * 5.6} ${29 - h / 2}v${h}`}
           stroke={h > 16 ? '#22242c' : '#a3a7ba'}
           strokeWidth="2"

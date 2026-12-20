@@ -1,0 +1,178 @@
+/* Echo the bridge on the opening screen without covering the text. */
+.hero:has(.bridgeArt) {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.bridgeArt {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  height: 39px;
+  width: min(45%, 174px);
+  stroke: #91abe6;
+  stroke-opacity: .34;
+  stroke-width: 2;
+  mask-image: linear-gradient(90deg, transparent, #000 85%);
+  pointer-events: none;
+}
+.bridgeLight {
+  stroke: #ffca70;
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-opacity: .96;
+  stroke-dasharray: .115 1;
+  stroke-dashoffset: .12;
+}
+.contrast .bridgeArt {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* main remounts only on navigation. Keep calls and emergency actions immediate. */
+  main:is([data-page='home'], [data-page='messages'], [data-page='requests'],
+    [data-page='profile'], [data-page='impact'], [data-page='alerts'],
+    [data-page='new'], [data-page='plan'], [data-page='video'], [data-page='detail']) {
+    animation: pageIn .26s var(--ease-out);
+  }
+  .tabBar a[aria-current] .tabIcon {
+    animation: tabLand .36s var(--ease-out);
+  }
+  .toast {
+    animation: showToast .25s var(--ease-out);
+  }
+
+  /* Keep the existing filter buttons, keyboard focus and hit areas. */
+  main[data-page='requests'] .tabTitle + .options {
+    position: relative;
+    isolation: isolate;
+  }
+  main[data-page='requests'] .tabTitle + .options::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 12px) / 3);
+    border-radius: 19px;
+    background: var(--surface);
+    box-shadow: 0 1px 4px rgb(20 24 50 / 12%);
+    transition: transform .26s var(--ease-out);
+  }
+  main[data-page='requests'] .tabTitle + .options:has(:nth-child(2)[aria-pressed='true'])::before {
+    transform: translateX(calc(100% + 2px));
+  }
+  main[data-page='requests'] .tabTitle + .options:has(:nth-child(3)[aria-pressed='true'])::before {
+    transform: translateX(calc(200% + 4px));
+  }
+  main[data-page='requests'] .tabTitle + .options button[aria-pressed='true'] {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Play once per visit to Home, starting when the cover begins to lift. */
+  .bridgeLight {
+    animation: crossBridge 1.25s ease-in-out .32s backwards;
+  }
+  .bridgeArt + .heroIcon svg {
+    animation: sunrise .85s var(--ease-out) .32s backwards;
+  }
+  .planArt > path:first-child {
+    stroke-dasharray: 1;
+    animation: drawRoute .72s var(--ease-out) .48s backwards;
+  }
+  .planDate {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: markDate .38s ease-out .79s backwards;
+  }
+  .videoArt path:not(:first-child) {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: soundBar .68s ease-in-out;
+  }
+  :root:has(#splash:not(.lifting)) :is(.bridgeLight, .heroIcon svg, .planArt > *, .videoArt path) {
+    animation-play-state: paused;
+  }
+  .heroGo svg {
+    transition: transform .22s var(--ease-out);
+  }
+  .hero:is(:active, :focus-visible) .heroGo svg {
+    transform: translateX(3px);
+  }
+  .services .card:active {
+    transform: scale(.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hero:hover .heroGo svg {
+      transform: translateX(3px);
+    }
+    .services .card {
+      transition: transform .22s var(--ease-out), box-shadow .22s ease, background .2s;
+    }
+    .services .card:hover:not(:active) {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 16px rgb(20 24 50 / 8%);
+    }
+    .services .card:hover .videoArt path:not(:first-child) {
+      animation-name: replyBar;
+    }
+    .services .card:hover .planArt > path:first-child {
+      animation: traceRoute .6s var(--ease-out);
+    }
+    .services .card:hover .planDate {
+      animation: tabLand .42s ease-out .23s;
+    }
+    .homeTop .round:hover .lucide-bell {
+      transform-origin: center 15%;
+      animation: tipBell .46s ease-out;
+    }
+    .boxed .tile .chev {
+      transition: transform .2s var(--ease-out);
+    }
+    .boxed .tile:is(:hover, :focus-visible) .chev {
+      transform: translateX(3px);
+    }
+  }
+}
+@keyframes pageIn {
+  from { opacity: .5; transform: translateY(8px); }
+}
+@keyframes tabLand {
+  0% { transform: scale(.88); }
+  48% { transform: translateY(-2px) scale(1.08); }
+}
+@keyframes showToast {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+}
+@keyframes crossBridge {
+  from { stroke-dashoffset: .12; }
+  to { stroke-dashoffset: -1; }
+}
+@keyframes sunrise {
+  from { opacity: .25; transform: rotate(-60deg) scale(.6); }
+  64% { opacity: 1; transform: rotate(4deg) scale(1.08); }
+}
+@keyframes drawRoute {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes traceRoute {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes markDate {
+  0% { transform: scale(.2); }
+  60% { transform: scale(1.35); }
+}
+@keyframes soundBar {
+  25% { transform: scaleY(.4); }
+  65% { transform: scaleY(1.55); }
+}
+@keyframes replyBar {
+  30% { transform: scaleY(1.55); }
+  68% { transform: scaleY(.5); }
+}
+@keyframes tipBell {
+  20% { transform: rotate(14deg); }
+  45% { transform: rotate(-11deg); }
+  70% { transform: rotate(5deg); }
+}

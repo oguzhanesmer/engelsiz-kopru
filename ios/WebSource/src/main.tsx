@@ -57,6 +57,7 @@ import { Welcome } from './welcome'
 import { preferences } from './preferences'
 import 'leaflet/dist/leaflet.css'
 import './style.css'
+import './motion.css'
 
 function House({ size = 24 }) {
   return (

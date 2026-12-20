@@ -58,6 +58,7 @@ import { CallAlert, answering } from './call'
 import { pushOn, syncPush } from './push'
 import 'leaflet/dist/leaflet.css'
 import './style.css'
+import './motion.css'
 
 function House({ size = 24 }) {
   return (
