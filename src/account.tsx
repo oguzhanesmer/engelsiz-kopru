@@ -37,6 +37,7 @@ import {
 import { Tid } from './tid'
 import { LegalText } from './auth'
 import { ask, PasswordField } from './ui'
+import { sample } from './ring'
 import {
   useApp,
   Title,
@@ -240,7 +241,8 @@ export function Access() {
   const { toast } = useApp()
   const [size, S] = useState(localStorage.size || '100'),
     [contrast, C] = useState(localStorage.contrast === '1'),
-    [vibrate, V] = useState(localStorage.vibrate !== '0')
+    [vibrate, V] = useState(localStorage.vibrate !== '0'),
+    [ringtone, R] = useState(localStorage.ringtone !== '0')
   return (
     <div className="stack">
       <Title back={hub.last}>Erişilebilirlik</Title>
@@ -272,6 +274,18 @@ export function Access() {
             }}
           />
           Yüksek kontrast
+        </label>
+        <label className="check toggle">
+          <input
+            type="checkbox"
+            checked={ringtone}
+            onChange={() => {
+              R(!ringtone)
+              localStorage.ringtone = +!ringtone
+              if (!ringtone) sample()
+            }}
+          />
+          Görüntülü aramalarda zil sesi
         </label>
         {'vibrate' in navigator ? (
           <label className="check toggle">

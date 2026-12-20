@@ -18,6 +18,7 @@ import { ask } from './ui'
 import { Recognition } from './account'
 import { CallAlert, answering } from './call'
 import { Recorder, canRecord } from './recorder'
+import { ringback, vibrate } from './ring'
 import { camera as cameraSize, lowDelay, reachable, smooth } from './stream'
 type Message = { clip: number; uid: number; id: number; sent: number; content: string; seen: boolean }
 export function Chat({ r }: { r: Ticket }) {
@@ -35,7 +36,8 @@ export function Chat({ r }: { r: Ticket }) {
     [mic, A] = useState(true),
     [caption, F] = useState(''),
     [subtitles, U] = useState(false),
-    [recording, setRecording] = useState(false)
+    [recording, setRecording] = useState(false),
+    [mirrored, setMirrored] = useState(true)
   const log = useRef<HTMLDivElement>(null),
     local = useRef<HTMLVideoElement>(null),
     remote = useRef<HTMLVideoElement>(null),
@@ -130,6 +132,10 @@ export function Chat({ r }: { r: Ticket }) {
     if (local.current && stream.current && local.current.srcObject !== stream.current)
       local.current.srcObject = stream.current
   }, [status])
+  const waiting = status === 'Yanıt bekleniyor…'
+  useEffect(() => {
+    if (waiting) return ringback()
+  }, [waiting])
   useEffect(() => {
     if (caption) {
       const t = setTimeout(() => F(''), 6000)
@@ -159,6 +165,7 @@ export function Chat({ r }: { r: Ticket }) {
       stream.current = media
       smooth(media.getVideoTracks()[0])
       front.current = true
+      setMirrored(true)
       if (local.current) local.current.srcObject = media
       const c = (pc.current = new RTCPeerConnection({ iceServers: d.ice }))
       media.getTracks().forEach((t) => c.addTrack(t, media))
@@ -166,7 +173,10 @@ export function Chat({ r }: { r: Ticket }) {
         if (remote.current) remote.current.srcObject = e.streams[0]
       }
       c.onconnectionstatechange = () => {
-        if (c.connectionState === 'connected') lowDelay(c)
+        if (c.connectionState === 'connected') {
+          lowDelay(c)
+          vibrate(200)
+        }
         S(
           (
             {
@@ -219,6 +229,7 @@ export function Chat({ r }: { r: Ticket }) {
       stream.current.removeTrack(prev)
       stream.current.addTrack(next)
       front.current = !front.current
+      setMirrored(front.current)
       if (local.current) local.current.srcObject = stream.current
     } catch {
       toast('Diğer kamera kullanılamıyor.')
@@ -279,7 +290,8 @@ export function Chat({ r }: { r: Ticket }) {
         <div ref={stage} className="stage">
           <div className="videos">
             <video ref={remote} autoPlay playsInline />
-            <video ref={local} muted autoPlay playsInline />
+            {/* Like a mirror for the person in front of it; the other side sees the true picture. */}
+            <video ref={local} className={mirrored ? 'mirror' : ''} muted autoPlay playsInline />
             {caption && <span>{caption}</span>}
           </div>
           <p role="status">{status}</p>

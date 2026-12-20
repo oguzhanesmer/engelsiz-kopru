@@ -131,6 +131,7 @@ export function Recorder({ id, close }: { id: number; close: () => void }) {
         <video
           key="live"
           ref={live}
+          className="mirror"
           autoPlay
           muted
           playsInline

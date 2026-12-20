@@ -13,7 +13,7 @@ self.addEventListener('push', (e) => {
       tag: m.tag || 'kopru',
       renotify: true,
       requireInteraction: !!m.call,
-      vibrate: m.call ? [500, 250, 500, 250, 500, 250, 500] : [200, 100, 200],
+      vibrate: m.call ? [700, 200, 700, 200, 700, 800, 700, 200, 700, 200, 700] : [200, 100, 200],
       icon: '/icon-192.png',
       badge: '/badge.png',
       lang: 'tr',

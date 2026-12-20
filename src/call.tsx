@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { PhoneOff, Video } from 'lucide-react'
 import { Avatar, Person } from './core'
+import { ring } from './ring'
 
 // Set by the app-wide alert; the chat screen answers this request's offer as soon as it arrives.
 export const answering = { id: 0, until: 0 }
@@ -19,12 +20,9 @@ export function CallAlert({
     dialog.current?.showModal()
     const title = document.title
     document.title = 'Görüntülü arama · ' + peer.name
-    const buzz = () => localStorage.vibrate !== '0' && navigator.vibrate?.([500, 250, 500])
-    buzz()
-    const timer = setInterval(buzz, 2000)
+    const silence = ring()
     return () => {
-      clearInterval(timer)
-      navigator.vibrate?.(0)
+      silence()
       document.title = title
     }
   }, [])
