@@ -1887,6 +1887,10 @@ main[data-page='chat']:has(.chatHead) {
   background: #fafafc;
 }
 
+main section:not(.stack) > * + .note {
+  margin-top: 14px;
+}
+
 /* Calls and video messages */
 .stage,
 .recorder {

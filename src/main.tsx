@@ -22,6 +22,7 @@ import {
   Avatar,
   List,
   Empty,
+  Note,
   Options,
   openTicket,
   Title,
@@ -183,6 +184,13 @@ function Home() {
                 : 'Uygun talepleri görmek için müsaitliğini aç.'
             }
           />
+          {u.available && (!u.verified || u.level < 2) && (
+            <Note>
+              {u.level < 1
+                ? 'Başlangıç seviyesinde talep gösterilmez. Seviyeni Tercihler’den değiştirebilirsin.'
+                : 'Hastane, karakol, adliye ve banka taleplerini görmek için ileri seviye ve yönetici onayı gerekir.'}
+            </Note>
+          )}
         </section>
       )}
       <section>

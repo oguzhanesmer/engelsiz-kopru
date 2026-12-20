@@ -389,7 +389,10 @@ export function RequestForm({ page }) {
 export function ProfileForm({ locationOnly }) {
   const { d, act, toast } = useApp(),
     u = d.me
-  const [p, set] = useState(u)
+  // A new volunteer starts as available, so saving this form is enough to see requests.
+  const [p, set] = useState(
+    u.role === 'vol' && !locationOnly && !u.point && !u.area ? { ...u, available: true } : u,
+  )
   // Institutions and administrators are never matched by distance.
   const matched = ['user', 'vol'].includes(u.role)
   const put = (change) => set((prev) => ({ ...prev, ...change }))
@@ -665,6 +668,16 @@ export function Detail({ r }: { r: Ticket }) {
                 ? r.candidates + ' uygun gönüllü bulundu'
                 : 'Şu anda uygun gönüllü yok'}
             </h3>
+            {!r.candidates && (
+              <Note>
+                {categories.indexOf(r.category) < 4
+                  ? categoryName(r.category) +
+                    ' taleplerini yalnızca ileri seviye ve yönetici onaylı gönüllüler görebilir. Konu bu değilse talebi iptal edip başka bir konuyla yeniden oluştur.'
+                  : r.mode === 'physical'
+                    ? 'Talebini, müsaitliği açık ve ' + r.radius + ' km içindeki gönüllüler görebilir.'
+                    : 'Talebini, müsaitliği açık gönüllüler görebilir.'}
+              </Note>
+            )}
             <p>
               Bir gönüllü kabul ettiğinde sana bildireceğiz. Aramayı açık bırakabilir veya
               tercihlerini değiştirebilirsin.
