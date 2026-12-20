@@ -493,6 +493,7 @@ function App() {
   useEffect(() => {
     if (d || error) appReady()
   }, [!d, error])
+  if (!d && !error) return <p className="sr" role="status">Yükleniyor…</p>
   if (!d)
     return (
       <div className="loading" data-page="loading">
@@ -502,13 +503,9 @@ function App() {
             Engelsiz <b>Köprü</b>
           </span>
         </h1>
-        {error ? (
-          <button className="primary" onClick={reload}>
-            Bağlantıyı yeniden dene
-          </button>
-        ) : (
-          <p role="status">Yükleniyor…</p>
-        )}
+        <button className="primary" onClick={reload}>
+          Bağlantıyı yeniden dene
+        </button>
       </div>
     )
   return (

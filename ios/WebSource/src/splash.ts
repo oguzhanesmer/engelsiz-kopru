@@ -21,10 +21,7 @@ const wanted =
   location.pathname !== '/gizlilik' &&
   /^#?(home|welcome|login|register)?$/.test(location.hash)
 
-if (!wanted) {
-  gone = true
-  cover?.remove()
-} else if (cover) {
+if (wanted && cover) {
   const plain = theme?.content
   if (theme) theme.content = getComputedStyle(cover).backgroundColor
   const drawn = performance.getEntriesByName('first-contentful-paint')[0]?.startTime
@@ -59,5 +56,12 @@ if (!wanted) {
 }
 /** The first page, or the message that it could not be loaded, is in place behind the cover. */
 export function appReady() {
-  if (!gone) window.dispatchEvent(new Event('app-ready'))
+  if (gone) return
+  // Reloads and deep links skip the hold and lift, but still wait for the first screen.
+  if (!wanted) {
+    gone = true
+    cover?.remove()
+    return
+  }
+  window.dispatchEvent(new Event('app-ready'))
 }
