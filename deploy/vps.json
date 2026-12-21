@@ -1,0 +1,123 @@
+{
+ "kok": "C:\\EngelsizKopru",
+ "port": 4190,
+ "gorev": "EngelsizKopru",
+ "kurulu": {
+  "common.js": "bda8408ab5388c3ee512c0394107097f0488aca3206c6401b8e3f904e9e9844a",
+  "public/app.js.LEGAL.txt": "b0f578720c3cda257868108d7295bb78a4535609648dccc4116da960f61520a8",
+  "public/app.webmanifest": "2ca3bf58e59e06ef0457ed22468444da5e00d0945770f624d7aa0940bf74d36e",
+  "public/badge.png": "c1e1f60ca6e76398bf22ea9a7bc3cb4a410ea61d949487caa56e6ac1aeff335e",
+  "public/chunk-chunk-V4FUZMKR.js": "11247d28c5c2fb3d976002c2b55fecb6ba19fd88153e11d2c7af5832fd6ff331",
+  "public/chunk-districts-VU6P3C5L.js": "5e1c5260df4a20fc6ce59a5b945bacaa6bf951cc4dfd9b981532ce32c6c59de3",
+  "public/dm-sans-latin-ext-standard-normal.woff2": "5d18d31d23ada61ebee1d589b11d5da30db9e158f589d5e35221ba2b1a45de54",
+  "public/dm-sans-latin-standard-normal.woff2": "ca72d2bcea8f4daa783dbdfa2d9b46068c3ce38168e05918fb867aa453b4f890",
+  "public/icon-180.png": "364d536d9de510eb250ccf42dfd756233e629bd3f670eb841433aecd616be9e6",
+  "public/icon-192.png": "9fdc016efe001a227a5d9b5498958054de309465e1ef4d327a9832346ac16956",
+  "public/icon-512.png": "e26bf7f7a134999b41d0df021f952ab02b32da04897d5b8e539e1769be6b5ff0",
+  "public/index.html": "ba650dcac809c4d467bd7c97919fb22b6a97e832cc20ee301b447c33889f37f6",
+  "public/istanbul-tid.webp": "41ab8bef70f5c5099604f3c68a3f9597f9e76c28bd51a030abbce21e7211a6c4",
+  "public/logo.svg": "f9b8bf52d3e1c1f9aa6656491bfdf7457942a214a2a4fa698855f1cfdbf5469e",
+  "public/ornek.webp": "3302ce056d03c47cbbed16396146ab5b4c91a5693aee17ae0492474dc8d3cca3",
+  "public/sw.js": "9ff6c99e4f669c937754d1a80d5767d62c365370d83fe892b3cb1a6535ad55a5",
+  "public/tanitim.css": "0fefcc40c2c4b2ca020b65587029b9bbfb791bb6730b39c4f1f5de6b19c7ccd6",
+  "public/tanitim.js": "30a875057686d8eb741bba3539ea140f2205834107bbf1ff54f38c44e926d9cc",
+  "public/uygulama.html": "6221cf3180fc01f6882a7f7a65155bc1896ef73fb89c3092b10c87383657f038",
+  "server/demo.mjs": "95ead6160dcb281a4a91b6dba6ff67988d03a91c6bd8a36dce441ef9218de1c2",
+  "server/hosting.mjs": "86a91a317f7272b8fbfcb73b080298c4428a45dbcddeb7cec20735da942845ff",
+  "server/match.mjs": "09df158587e862adcd9284f6a0d2998dd8bf912acccdeb59d349890e8a9125f7",
+  "server/oauth.mjs": "f68814d5bcce2435f9788356ef3701e0020e1c6b4e99a283de968bb3d7a6441f",
+  "server/push.mjs": "2276e94d455ea3b05924d05426a86be8432d313eb2f235421e5ff4a2c821637d",
+  "server/security.mjs": "8ce96ec6f3e2ae0919500a22d0c56c212e8b42f08e70e924e90a43060cc9ee10",
+  "public/chunk-chunk-L7YAQP7K.js": "36dba52e990ea3f9123158d9f63f65ddcc26955ab6478bbfea46332179020645",
+  "public/chunk-chunk-L7YAQP7K.js.LEGAL.txt": "83d4b21c721cc302339b6d133416c0725e0a04cb620f263b14caed37899b1a3e",
+  "public/chunk-map-OZOMASWW.js": "f86ae664ef52c4bae4d640db96ea7323fda905c4f2989370f2d501676ee23bf3",
+  "public/chunk-map-OZOMASWW.js.LEGAL.txt": "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964",
+  "public/app.css": "8f6fe640c34a355f0b86329bb80202898c75b608cdb28e0d2631680e6c1407a7",
+  "public/app.js": "491b04ec3e1478c8846ec0642cbde0299a59d74405362b640392c1a0c1f73d66",
+  "server/index.mjs": "13128a2e5fb0e23c39cb924ce749135933b5b4a209ae0d5d76f61cea121177d1",
+  "server/schema.sql": "1d19409a345528115c9a52db836430129a0bbb34ededffe03d35e58dab36b600",
+  "server/store.mjs": "b6be0c680c22ec009946fb550060fe40c03350c29a9999b9a6c54fd77faa846d",
+  "public/chunk-chunk-3R6SHKKN.js": "26f46d67b7930ad10d4fb52352f8c96eacab54716e350d08f37c579812302c57",
+  "public/chunk-chunk-3R6SHKKN.js.LEGAL.txt": "83d4b21c721cc302339b6d133416c0725e0a04cb620f263b14caed37899b1a3e",
+  "public/chunk-map-CBRSZANZ.js": "5480a4b139d12b93162e3cd954df3a37ae97d869ecb6ded80e9047b95e230567",
+  "public/chunk-map-CBRSZANZ.js.LEGAL.txt": "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964",
+  "public/chunk-chunk-2DD3NJNN.js": "8b0a548ed82cd7afd8e989930d523412716350e81b0d2b8a78c1a3098a2a4a16",
+  "public/chunk-chunk-2DD3NJNN.js.LEGAL.txt": "83d4b21c721cc302339b6d133416c0725e0a04cb620f263b14caed37899b1a3e",
+  "public/chunk-map-MANSANDX.js": "7b10fb40bbb75e58b1c6e61ede24b932ebaef1587b4172b6df159840915b7dcd",
+  "public/chunk-map-MANSANDX.js.LEGAL.txt": "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964"
+ },
+ "gecmis": {
+  "public/chunk-chunk-L7YAQP7K.js": [
+   "36dba52e990ea3f9123158d9f63f65ddcc26955ab6478bbfea46332179020645"
+  ],
+  "public/chunk-chunk-L7YAQP7K.js.LEGAL.txt": [
+   "83d4b21c721cc302339b6d133416c0725e0a04cb620f263b14caed37899b1a3e"
+  ],
+  "public/chunk-map-OZOMASWW.js": [
+   "f86ae664ef52c4bae4d640db96ea7323fda905c4f2989370f2d501676ee23bf3"
+  ],
+  "public/chunk-map-OZOMASWW.js.LEGAL.txt": [
+   "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964"
+  ],
+  "public/app.css": [
+   "80d9fad0362a3e69b1a7c2888f5f8aaf295bc0c6b6b23aac91efd28e79b13c87",
+   "12aa21f2a575861a5328ae0c865c375a668355f8e8d37f849818dfaeb7f09139",
+   "f6c4c9e55f7b1eef0953f4c684bae5b095d9d4d6ce9bdd50026c6a98fac0ee08",
+   "bb4c57c6c1f849535204c3e90ff2d7f538671bf4b114a2751e78446b25932f97",
+   "ad2709c9bcc9700fc9693458f574a94a3952c22ddfbe9620b1d61c79457fd6fe",
+   "8f6fe640c34a355f0b86329bb80202898c75b608cdb28e0d2631680e6c1407a7"
+  ],
+  "public/app.js": [
+   "2f3c2384757b5a0260ec8041cb91ef7b64653ffc158d49aa44dec2a5d1504924",
+   "446fb204b9885d2a8e8f37bc8d2371e7761226e46db81961b40ffb0c0b972e40",
+   "62383a07c4ba107bc5b73d9eeb1338232dcd5cefac48af9531fd2a143115eba8",
+   "6ab7955b51518b20f0a829c33c285714bdb9c4a9278d8f1c8f8108ed678293ef",
+   "4c0ce0debef6900fd7bb96aaf200d3427bc78d20ec27e9973bbd0c0923e63012",
+   "5021f12c63844a67c88b83d7fb902431748c9d2e9c6c82b8ec67cda9b8e878e4",
+   "3c51929646695b1ef494323450797e80b34c9015992de7c701439b7bb85b842e",
+   "491b04ec3e1478c8846ec0642cbde0299a59d74405362b640392c1a0c1f73d66"
+  ],
+  "server/index.mjs": [
+   "dbc97af1e27be6fcd706eacfb464dea6e61e1e0d319c8739cdbf20aa8840863c",
+   "3126a43b483feda939743ea7c168bf51dc306965f4a039642eb57be4355c338d",
+   "13128a2e5fb0e23c39cb924ce749135933b5b4a209ae0d5d76f61cea121177d1"
+  ],
+  "server/schema.sql": [
+   "4c3becf2cf5ae2db52bf37a6e24faceee30812593ab01a8cd4a24b015cf666a3",
+   "708ec779ea129e198777fef8ffaabca5dd68b5e6b372ce5288e8e6458d409b2a",
+   "82bf762d7bc5730f1e97c2ca6e4fc6b44c65673bf351e4c975a3af84434cef7c",
+   "1d19409a345528115c9a52db836430129a0bbb34ededffe03d35e58dab36b600"
+  ],
+  "server/store.mjs": [
+   "f2349c892a5b5a9c63555c979ed8d5dc0b02ef34c9e7b96aff7ec075a5f8d2e4",
+   "baff2f72769997087d8acf4ee6ac444a99d8b28dfa84b6d02fdfbae5deebdd8e",
+   "18249f0c2127a63b1568c7e6d1e6e1e89db0e118edd88abf7f3158d2c9ac38ec",
+   "b6be0c680c22ec009946fb550060fe40c03350c29a9999b9a6c54fd77faa846d"
+  ],
+  "public/chunk-chunk-3R6SHKKN.js": [
+   "26f46d67b7930ad10d4fb52352f8c96eacab54716e350d08f37c579812302c57"
+  ],
+  "public/chunk-chunk-3R6SHKKN.js.LEGAL.txt": [
+   "83d4b21c721cc302339b6d133416c0725e0a04cb620f263b14caed37899b1a3e"
+  ],
+  "public/chunk-map-CBRSZANZ.js": [
+   "5480a4b139d12b93162e3cd954df3a37ae97d869ecb6ded80e9047b95e230567"
+  ],
+  "public/chunk-map-CBRSZANZ.js.LEGAL.txt": [
+   "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964"
+  ],
+  "public/chunk-chunk-2DD3NJNN.js": [
+   "8b0a548ed82cd7afd8e989930d523412716350e81b0d2b8a78c1a3098a2a4a16"
+  ],
+  "public/chunk-chunk-2DD3NJNN.js.LEGAL.txt": [
+   "83d4b21c721cc302339b6d133416c0725e0a04cb620f263b14caed37899b1a3e"
+  ],
+  "public/chunk-map-MANSANDX.js": [
+   "7b10fb40bbb75e58b1c6e61ede24b932ebaef1587b4172b6df159840915b7dcd"
+  ],
+  "public/chunk-map-MANSANDX.js.LEGAL.txt": [
+   "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964"
+  ]
+ },
+ "son": null
+}

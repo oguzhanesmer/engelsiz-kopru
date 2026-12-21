@@ -40,6 +40,10 @@ Web derlemesi `public/app.js`, `public/app.css` ve `public/chunk-*.js` dosyalar�
 
 İki arayüz aynı tasarımı ayrı kaynak ağaçlarında kullanır. `ios/WebSource/src/style.css`, kökteki `src/style.css` ile yalnızca iki görsel yolunda ayrılır. Stil değişikliklerini ikisine de uygulayın. `main` dalına gönderilen her değişiklikte `.github/workflows/pages.yml` iPhone demosunu derler ve GitHub Pages’te yayınlar. Yayın sırasında `ios/WebSource/pages.mjs` sayfaya sürüm numarası ekler, böylece tarayıcılar eski kopyada kalmaz. iPhone demosunda çıkış yapılınca `ios/WebSource/src/welcome.tsx` açılır ve örnek hesap seçilir. Gerçek giriş ve kayıt, görüntülü arama, video mesaj, TİD videoları ve geri bildirim yoktur. İkisini de etkileyen değişikliklerde iPhone’a özgü göreli görsel yollarını, cihaz içi veritabanını ve izinleri koruyun. Xcode kurulumu için [ios/KURULUM.txt](ios/KURULUM.txt) dosyasına bakın.
 
+## Canlı sunucuya kurma
+
+Gerçek uygulama Windows VPS’te `C:\EngelsizKopru` klasöründe çalışır. `main` dalına göndermek onu güncellemez; GitHub Pages yalnızca iPhone demosunu yayınlar. Sunucuyu veya web arayüzünü etkileyen değişiklikten sonra kontrol ve derleme komutları geçince `npm run paket` ile `output/EK-Guncelle.cjs` hazırlanır ve VPS’te çalıştırılır. Kurulum başarılı olunca `npm run paket -- --kuruldu` ile `deploy/vps.json` güncellenir. Ayrıntılar README’deki **Canlı sunucu: Windows VPS** bölümündedir. Veritabanı değişikliklerini mevcut kayıtları koruyacak biçimde yazın. Hazırlanan betikler `output/` klasöründe kalır ve depoya eklenmez.
+
 ## Görsel kontrol ve paylaşım
 
 - `tasarim/referans/` özgün tasarımları, `tasarim/onizleme/` mevcut uygulamanın örnek ekranlarını içerir. Bu görseller önceki arayüze aittir. Uygulama telefonda tam ekran, 481 pikselden geniş ekranlarda ortalanmış telefon çerçevesinde açılır. 320 ve 390 piksel genişlikte, masaüstünde ve %150 yazı boyutunda kontrol edin. Çerçeve ölçüleri `src/style.css` başındaki `--frame-*` değişkenlerindedir.

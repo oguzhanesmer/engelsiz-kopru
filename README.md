@@ -41,7 +41,39 @@ Her deneme oturumu ayrı bir bellek içi veritabanı kullanır. Çıkışta, ger
 
 ## Tam sürümü internette yayınlama
 
-Gerçek kayıt, iki telefon arasında talep ve görüntülü arama için sürekli açık bir Node.js sunucusu ve kalıcı disk gerekir. GitHub Pages ve Netlify bunu sağlamaz. Kökteki `Dockerfile` sunucuyu hazır paketler. Railway’de:
+Gerçek kayıt, iki telefon arasında talep ve görüntülü arama için sürekli açık bir Node.js sunucusu ve kalıcı disk gerekir. GitHub Pages ve Netlify bunu sağlamaz.
+
+### Canlı sunucu: Windows VPS
+
+Uygulama bir Windows VPS’te çalışır. Güncellemeler yalnızca orada yapılır.
+
+| Konu | Değer |
+| --- | --- |
+| Kurulum klasörü | `C:\EngelsizKopru` (yalnızca `public/` ve `server/` dosyaları güncellenir) |
+| Veri klasörü | `C:\EngelsizKopru\private`: `kopru.sqlite`, `private.key`, `vapid.json`, `server.env` |
+| Ayarlar | `private\server.env` (`DATA_DIR`, `PORT=4190` ve gizli anahtarlar). Bu dosya depoya girmez |
+| Başlatma | `EngelsizKopru` adlı Windows zamanlanmış görevi. Sunucu `127.0.0.1:4190` adresinde dinler |
+
+`main` dalına göndermek VPS’i güncellemez. Her güncelleme şu sırayla yapılır:
+
+1. Yerelde `npm run check`, `npm test` ve `npm run build` çalıştırın.
+2. `npm run paket` çalıştırın. Komut, VPS’te kurulu sürümden bu yana değişen `public/`, `server/` ve `common.js` dosyalarını bulur ve hepsini tek dosyada toplayan `output/EK-Guncelle.cjs` betiğini yazar. Betik her dosyanın SHA-256 özetini ve sunucuda beklenen önceki sürümlerin özetlerini taşır.
+3. Betiği VPS’e kopyalayın. Önce `node EK-Guncelle.cjs --kontrol` ile neyin değişeceğini görün; bu adım hiçbir şeyi değiştirmez. Sonra `node EK-Guncelle.cjs` ile kurun. Betik sunucudaki sürümü doğrular, görevi durdurur, veritabanını ve anahtarları `private\update-<zaman>` klasörüne yedekler, dosyaları yazar ve görevi yeniden başlatır. Son olarak uygulamanın yanıt verdiğini, giriş seçeneklerinin kaybolmadığını, sunulan dosyaları ve hesap sayısını denetler.
+4. Bir adım başarısız olursa eski kod geri konur. Veritabanı kendiliğinden geri yüklenmez. Gerekirse yedek klasöründen elle geri alın.
+5. Kurulum `TAMAM` ile bitince yerelde `npm run paket -- --kuruldu` çalıştırın ve `deploy/vps.json` değişikliğini commit edin. Bu kayıt bir sonraki paketin yalnızca değişen dosyaları içermesini sağlar.
+
+| Komut | İşlev |
+| --- | --- |
+| `npm run paket -- --hepsi` | Kayda bakmadan tüm sunucu dosyalarını pakete koyar. VPS’te zaten aynı olanlar atlanır |
+| `npm run paket -- --zorla` | VPS’te elle değiştirilmiş dosyaların da üzerine yazar. Önce o değişikliğin depoya alındığından emin olun |
+
+VPS’teki klasör, port ve görev adı `deploy/vps.json` başındadır. Sunucudaki betik şablonu `deploy/guncelle.cjs`, paketi üreten kod `deploy/paket.mjs` dosyasıdır. Eski `chunk-*.js` dosyaları silinmez; o sırada açık olan sayfalar onları yüklemeye devam edebilir.
+
+Veritabanı değişiklikleri `server/schema.sql` içinde `CREATE ... IF NOT EXISTS` veya `server/store.mjs` başındaki sütun denetimleri gibi mevcut kayıtları koruyan biçimde yazılmalıdır. Sunucu her açılışta bunları uygular.
+
+### Diğer barındırma seçenekleri
+
+Kökteki `Dockerfile` sunucuyu hazır paketler. Railway’de:
 
 1. GitHub hesabıyla giriş yapın, **New Project → Deploy from GitHub repo** ile bu depoyu seçin.
 2. Servise bir **Volume** ekleyin, bağlama yolu olarak `/data` yazın. Veritabanı ve şifreleme anahtarı burada kalır. Volume olmadan kayıtlar her güncellemede silinir.
@@ -51,7 +83,7 @@ Gerçek kayıt, iki telefon arasında talep ve görüntülü arama için sürekl
 6. Google ile giriş için Google Cloud Console’da **Web application** türünde bir OAuth istemcisi oluşturun. Yönlendirme adresi `https://<adresiniz>/api/oauth-google-back` olmalıdır. Değerleri `GOOGLE_CLIENT_ID` ve `GOOGLE_CLIENT_SECRET` olarak ekleyin.
 7. Apple ile giriş için ücretli Apple Developer üyeliği gerekir. **Services ID** ve **Sign in with Apple** anahtarı oluşturun. Dönüş adresi `https://<adresiniz>/api/oauth-apple-back` olmalıdır. Değerleri `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID` ve `APPLE_PRIVATE_KEY` (.p8 dosyasının içeriği) olarak ekleyin.
 
-`main` dalına gönderilen değişiklikler sunucuya kendiliğinden kurulur. Adresi bilen herkes kayıt olabilir.
+Railway kullanılırsa `main` dalına gönderilen değişiklikler oraya kendiliğinden kurulur. Adresi bilen herkes kayıt olabilir.
 
 ## Yönetici ve isteğe bağlı servisler
 
