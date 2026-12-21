@@ -14,6 +14,10 @@ import {
   Plus,
   MessageSquareMore,
   Building2,
+  Ellipsis,
+  Pin,
+  PinOff,
+  Trash2,
 } from 'lucide-react'
 import {
   Context,
@@ -38,7 +42,7 @@ import {
   categoryName,
   hub,
 } from './core'
-import { AskHost, StatusBar } from './ui'
+import { AskHost, StatusBar, ask } from './ui'
 import { RequestForm, Detail, ProfileForm } from './requests'
 import {
   Profile,
@@ -278,10 +282,28 @@ function Requests() {
   )
 }
 function Messages() {
-  const { d } = useApp()
+  const { d, act, busy } = useApp()
+  const [chosenId, choose] = useState<number | null>(null)
+  const menu = useRef<HTMLDialogElement>(null)
   const rows = d.requests
-    .filter((r) => r.peer && (r.state === 'active' || r.last))
-    .sort((a, b) => (b.last || b.created) - (a.last || a.created))
+    .filter((r) => r.peer && !r.chatDeleted && (r.state === 'active' || r.last))
+    .sort((a, b) => +!!b.chatPinned - +!!a.chatPinned || (b.last || b.created) - (a.last || a.created))
+  const chosen = rows.find((r) => r.id === chosenId)
+  useEffect(() => {
+    if (chosen && !menu.current?.open) menu.current?.showModal()
+    if (!chosen) menu.current?.close()
+  }, [chosen?.id])
+  async function change(r: Ticket, action: 'pinChat' | 'unpinChat' | 'deleteChat') {
+    menu.current?.close()
+    choose(null)
+    if (action === 'deleteChat' && !(await ask(
+      'Sohbet yalnızca senin listenden ve geçmişinden silinir. ' + r.peer!.name + ' mesajları görmeye devam eder. Yeni mesaj gelirse sohbet yeniden görünür.',
+      'Sohbeti sil',
+      true,
+    ))) return
+    await act(action, { id: r.id }, undefined,
+      action === 'deleteChat' ? 'Sohbet silindi.' : action === 'pinChat' ? 'Sohbet sabitlendi.' : 'Sabitleme kaldırıldı.')
+  }
   const when = (n: number) => (day(n) === 'Bugün' ? time(n) : day(n))
   return (
     <>
@@ -289,7 +311,8 @@ function Messages() {
       {rows.length ? (
         <div className="group">
           {rows.map((r) => (
-            <a key={r.id} className={'tile thread ' + (r.unread ? 'new' : '')} href={'#chat/' + r.id}>
+            <div key={r.id} className="threadRow">
+            <a className={'tile thread ' + (r.unread ? 'new' : '')} href={'#chat/' + r.id}>
               <Avatar p={r.peer!} />
               <span className="grow">
                 <strong>
@@ -300,6 +323,7 @@ function Messages() {
                 </small>
               </span>
               <span className="meta">
+                {r.chatPinned && <Pin className="threadPin" size={15} aria-label="Sabitlendi" />}
                 {!!r.last && <small>{when(r.last)}</small>}
                 {r.unread ? (
                   <span className="count" aria-label={r.unread + ' okunmamış mesaj'}>
@@ -310,11 +334,28 @@ function Messages() {
                 )}
               </span>
             </a>
+            <button className="threadMore" aria-label={r.peer!.name + ' sohbeti seçenekleri'} aria-haspopup="dialog"
+              onClick={() => choose(r.id)}><Ellipsis size={20} /></button>
+            </div>
           ))}
         </div>
       ) : (
         <Empty>Eşleşme onaylandığında buradan mesajlaşabilirsin.</Empty>
       )}
+      <dialog ref={menu} className="sheet" aria-label="Sohbet seçenekleri" onClose={() => choose(null)}>
+        {chosen && <div className="stack">
+          <p><strong>{chosen.peer!.name}</strong></p>
+          <button className="outline" disabled={busy}
+            onClick={() => change(chosen, chosen.chatPinned ? 'unpinChat' : 'pinChat')}>
+            {chosen.chatPinned ? <PinOff size={19} /> : <Pin size={19} />}
+            {chosen.chatPinned ? 'Sabitlemeyi kaldır' : 'Sohbeti sabitle'}
+          </button>
+          <button className="danger" disabled={busy} onClick={() => change(chosen, 'deleteChat')}>
+            <Trash2 size={19} />Sohbeti sil
+          </button>
+          <button className="outline" onClick={() => menu.current?.close()}>Vazgeç</button>
+        </div>}
+      </dialog>
     </>
   )
 }

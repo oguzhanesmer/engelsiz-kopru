@@ -927,6 +927,31 @@ main > :is(.stack, .empty) + .stack {
 .tile.thread {
   min-height: 76px;
 }
+.threadRow {
+  display: flex;
+  align-items: center;
+}
+.threadRow + .threadRow {
+  border-top: 1px solid var(--line);
+}
+.threadRow .tile {
+  flex: 1;
+  min-width: 0;
+  padding-right: 4px;
+}
+.threadMore {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 6px;
+  border-radius: 50%;
+  color: inherit;
+}
+.threadPin {
+  color: var(--blue);
+}
 .thread .avatar {
   width: 48px;
   height: 48px;
@@ -1818,9 +1843,65 @@ main[data-page='chat']:has(.chatHead) {
   white-space: pre-wrap;
 }
 .bubble small {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
   margin-top: 3px;
   font-size: 0.75rem;
   text-align: right;
+}
+.bubble:focus {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.messageMore {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 40px;
+  margin: -8px -10px -8px 0;
+  color: inherit;
+}
+.chatPin {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 4px 12px 4px var(--pad);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.chatPin button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  color: var(--blue);
+}
+.chatPin button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+}
+.chatPin span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: .875rem;
+  color: var(--text);
+}
+.chatPin strong {
+  display: block;
+  font-size: .75rem;
+  color: var(--blue);
+}
+.messagePreview {
+  max-height: 22dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 .bubble.mine {
   align-self: flex-end;

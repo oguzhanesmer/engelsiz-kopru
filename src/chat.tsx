@@ -12,6 +12,9 @@ import {
   MicOff,
   Hand,
   ChevronLeft,
+  Ellipsis,
+  Pin,
+  PinOff,
 } from 'lucide-react'
 import { Ticket, api, useApp, Title, Peer, day, time, Empty } from './core'
 import { Share } from './requests'
@@ -520,6 +523,33 @@ export function Chat({ r }: { r: Ticket }) {
           Mesaj bağlantısı kesildi. Yeniden deneniyor…
         </p>
       )}
+      {pinned && (
+        <div className="chatPin">
+          <button onClick={() => {
+            const item = document.getElementById('message-' + pinned.id)
+            item?.scrollIntoView({ block: 'center' })
+            item?.focus({ preventScroll: true })
+          }}>
+            <Pin size={18} />
+            <span><strong>Sabitlenen mesaj</strong>{pinned.content}</span>
+          </button>
+          <button aria-label="Sabitlemeyi kaldır" disabled={busy}
+            onClick={() => changeMessage(pinned, 'unpinMessage')}><PinOff size={18} /></button>
+        </div>
+      )}
+      <dialog ref={menu} className="sheet" aria-label="Mesaj seçenekleri" onClose={() => select(null)}>
+        {chosen && <div className="stack">
+          <p className="messagePreview">{chosen.content}</p>
+          {(active || chosen.pinned) && (
+            <button className="outline" disabled={busy}
+              onClick={() => changeMessage(chosen, chosen.pinned ? 'unpinMessage' : 'pinMessage')}>
+              {chosen.pinned ? <PinOff size={19} /> : <Pin size={19} />}
+              {chosen.pinned ? 'Sabitlemeyi kaldır' : 'İkiniz için sabitle'}
+            </button>
+          )}
+          <button className="outline" onClick={() => menu.current?.close()}>Vazgeç</button>
+        </div>}
+      </dialog>
       <div className="chatLog" ref={log} role="log" aria-label="Mesaj geçmişi" tabIndex={0}>
         {active && (
           <p className="callNote">
@@ -539,7 +569,7 @@ export function Chat({ r }: { r: Ticket }) {
                 {day(m.sent)} {time(m.sent)}
               </p>
             )}
-            <div className={'bubble ' + (m.uid === me.id ? 'mine' : '')}>
+            <div id={'message-' + m.id} tabIndex={-1} className={'bubble ' + (m.uid === me.id ? 'mine' : '')}>
               {m.clip ? (
                 <video
                   src={'/api/clip?id=' + m.id}
@@ -552,8 +582,13 @@ export function Chat({ r }: { r: Ticket }) {
                 m.content
               )}
               <small>
+                {m.pinned && <Pin size={13} aria-label="Sabitlendi" />}
                 {time(m.sent)}
                 {m.uid === me.id && (m.seen ? ' · Okundu' : ' · Gönderildi')}
+                {(active || m.pinned) && (
+                  <button className="messageMore" aria-label="Mesaj seçenekleri" aria-haspopup="dialog"
+                    onClick={() => select(m.id)}><Ellipsis size={19} /></button>
+                )}
               </small>
             </div>
           </Fragment>

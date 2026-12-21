@@ -927,6 +927,31 @@ main > :is(.stack, .empty) + .stack {
 .tile.thread {
   min-height: 76px;
 }
+.threadRow {
+  display: flex;
+  align-items: center;
+}
+.threadRow + .threadRow {
+  border-top: 1px solid var(--line);
+}
+.threadRow .tile {
+  flex: 1;
+  min-width: 0;
+  padding-right: 4px;
+}
+.threadMore {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 6px;
+  border-radius: 50%;
+  color: inherit;
+}
+.threadPin {
+  color: var(--blue);
+}
 .thread .avatar {
   width: 48px;
   height: 48px;

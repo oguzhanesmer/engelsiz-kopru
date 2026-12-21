@@ -69,6 +69,10 @@ export type Ticket = {
   peer: Person | null
   unread: number
   last: number
+  /** Only for the person looking: pinned to the top of their messages. */
+  chatPinned?: boolean
+  /** Deleted by the person looking and nothing new since. */
+  chatDeleted?: boolean
 }
 export type Data = {
   me: Me

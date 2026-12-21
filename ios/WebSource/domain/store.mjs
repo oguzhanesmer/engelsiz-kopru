@@ -148,11 +148,7 @@ export function store() {
       }),
       ...((own || (active && r.shared)) && { point: open(r.point) }),
       ...((paired || own || r.matched != null) && { peer: person(peer, u.id) }),
-      ...((paired || r.state === 'cancel') && {
-        unread: one('SELECT COUNT(*) n FROM messages WHERE rid=? AND uid<>? AND seen=0', r.id, u.id)
-          .n,
-        last: one('SELECT sent FROM messages WHERE rid=? ORDER BY id DESC LIMIT 1', r.id)?.sent,
-      }),
+      ...((paired || r.state === 'cancel') && chatView(r.id, u.id)),
     }
   }
   function stats() {
@@ -319,9 +315,26 @@ export function store() {
     notify(r.owner, r.id, 'Talep iptal edildi.')
     notify(r.vol, r.id, 'Talep iptal edildi.')
   }
-  function chat(u, id, after = 0) {
+  function checkChat(u, id) {
     const r = one('SELECT * FROM requests WHERE id=? AND (owner=? OR vol=?)', id, u.id, u.id)
     check(r && r.matched != null && ['active', 'done', 'cancel'].includes(r.state))
+  }
+  // How far the person deleted the conversation, and when they pinned it.
+  const chatMark = (uid, rid) => one('SELECT pinned, cleared, deleted FROM chat_marks WHERE uid=? AND rid=?', uid, rid) || { pinned: null, cleared: 0, deleted: null }
+  function chatView(rid, uid) {
+    const m = chatMark(uid, rid)
+    const last = one('SELECT id, sent FROM messages WHERE rid=? AND id>? ORDER BY id DESC LIMIT 1', rid, m.cleared)
+    return {
+      unread: one('SELECT COUNT(*) n FROM messages WHERE rid=? AND uid<>? AND seen=0 AND id>?', rid, uid, m.cleared).n,
+      last: last?.sent,
+      chatPinned: m.pinned != null,
+      // Deleted and nothing new since, even when it never had a message: the conversation leaves the list.
+      chatDeleted: m.deleted != null && !last,
+    }
+  }
+  function chat(u, id, after = 0) {
+    checkChat(u, id)
+    after = Math.max(after, chatMark(u.id, id).cleared)
     return all('SELECT * FROM messages WHERE rid=? AND id>? ORDER BY id', id, after).map((m) => ({
       ...m,
       content: open(m.content),
@@ -532,6 +545,27 @@ export function store() {
           )
           notify(peer, rid, 'Yeni mesajın var.')
           break
+        case 'pinChat':
+        case 'unpinChat':
+        case 'deleteChat': {
+          checkChat(u, rid)
+          const now = chatMark(id, rid)
+          const cleared = action === 'deleteChat'
+            ? one('SELECT COALESCE(MAX(id),0) n FROM messages WHERE rid=?', rid).n
+            : now.cleared
+          const pinned = action === 'pinChat' ? Date.now() : action === 'unpinChat' ? null : now.pinned
+          run(
+            'INSERT INTO chat_marks(uid,rid,pinned,cleared,deleted) VALUES(?,?,?,?,?) ON CONFLICT(uid,rid) DO UPDATE SET pinned=excluded.pinned, cleared=excluded.cleared, deleted=excluded.deleted',
+            id, rid, action === 'deleteChat' ? null : pinned, Math.max(cleared, now.cleared),
+            action === 'deleteChat' ? Date.now() : now.deleted,
+          )
+          if (action === 'deleteChat') {
+            // Nothing in a deleted conversation is left waiting to be read.
+            run('UPDATE messages SET seen=1 WHERE rid=? AND uid<>? AND id<=?', rid, id, cleared)
+            run('UPDATE alerts SET seen=1 WHERE uid=? AND rid=?', id, rid)
+          }
+          break
+        }
         case 'read':
           check(participant)
           run(
