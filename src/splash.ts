@@ -1,4 +1,4 @@
-// The opening screen lives in index.html, next to the app, so it is drawn and starts moving
+// The opening screen lives in uygulama.html, next to the app, so it is drawn and starts moving
 // before any script has loaded. This file only decides when it goes away.
 const HOLD = 2400
 const LIFT = 700

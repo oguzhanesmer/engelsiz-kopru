@@ -103,7 +103,7 @@ function LegalLink({ label, sheet }) {
 }
 export function Auth({ register }) {
   const { d, act, go } = useApp(),
-    [role, choose] = useState('user')
+    [role, choose] = useState(location.hash === '#register/vol' ? 'vol' : 'user')
   const legal = useRef<HTMLDialogElement>(null)
   const problem = problems[location.hash.split('/')[1]]
   const adapted = localStorage.contrast === '1' || Number(localStorage.size || 100) > 100

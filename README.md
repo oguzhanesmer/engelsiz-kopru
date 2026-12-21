@@ -8,13 +8,15 @@ Türk İşaret Dili desteği isteyen kişilerle gönüllüleri eşleştiren, mob
 
 ## Başlatma
 
+**Sunucusuz önizleme** için `public/index.html` dosyasına çift tıklayın. Tanıtım sayfası ve animasyonlar doğrudan açılır. **Demoyu aç** düğmesi `ios/Web` klasöründeki çevrimdışı örnek uygulamayı kullanır. Gerçek kayıt, giriş ve görüntülü görüşme için yerel sunucuyu başlatın.
+
 Windows’ta **Baslat.cmd** dosyasını açın. Tarayıcıda [Engelsiz Köprü](http://localhost:4190/) açılır. Yerel sunucuyu durdurmak için başlatıcı penceresinde Ctrl+C kullanın. Bu kopyada Windows başlatıcısı 4190 portunu kullanır. Doğrudan çalıştırılan Node.js sunucusunun varsayılan portu 4188’dir.
 
 Node.js 24 veya üzeri gerekir. Bu sürüm Node.js 26.13.1 ile sınandı. Derlenmiş dosyalar pakettedir. Başlatmak için npm kurulumu gerekmez. Diğer işletim sistemlerinde proje klasöründe `node server/index.mjs` çalıştırın. ZIP dosyasını kullanıyorsanız önce tamamını çıkarın.
 
 ## Beş dakikalık deneme
 
-1. İlk açılışta Zeynep’in ana sayfasını görürsünüz. Sol üstteki fotoğraf profili açar. Demo hesaplar arasında **Profil → Rol Seçimi** ile geçilir. Randevu, profil fotoğrafları, kurum ve kişiler kurgusaldır. Gerçek kayıt veya giriş için **Profil → Çıkış yap** seçin.
+1. Tanıtım sayfasında **Uygulamayı aç** seçeneğiyle [uygulamaya](http://localhost:4190/uygulama) geçin. İlk yerel açılışta Zeynep’in ana sayfasını görürsünüz. Sol üstteki fotoğraf profili açar. Demo hesaplar arasında **Profil → Rol Seçimi** ile geçilir. Randevu, profil fotoğrafları, kurum ve kişiler kurgusaldır. Gerçek kayıt veya giriş için **Profil → Çıkış yap** seçin.
 2. **Şimdi destek iste** ile **Karakol ve güvenlik** seçin. Örnek bir buluşma yeri yazın. Kadıköy merkezini kullanın. Konumun eşleştirmede kullanılması için onayı işaretleyin ve talebi gönderin.
 3. **Profil** ekranından **Gönüllü** rolüne geçin. Uygun taleplerden oluşturduğunuz talebi seçip kabul edin. Aynı yerden **Destek alan** rolüne geri dönün.
 4. **Taleplerim** içinde gönüllüyü inceleyin. **Eşleşmeyi Onayla** ile mesajlaşmayı açın. İsterseniz tam buluşma konumunu ayrıca paylaşın ve paylaşımı durdurun. Gönderilen mesajı diğer rolde açınca okundu bilgisini görebilirsiniz.

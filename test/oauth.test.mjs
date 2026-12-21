@@ -85,7 +85,7 @@ test('Google ve Apple ile giriş', { timeout: 30000 }, async (t) => {
   const a = client()
   assert.deepEqual((await a.state()).providers, ['google', 'apple'])
   assert.match(await (await a.raw('/gizlilik')).text(), /Engelsiz/)
-  assert.equal(await a.sign('google'), '/#join')
+  assert.equal(await a.sign('google'), '/uygulama#join')
   assert.deepEqual((await a.state()).joining, {
     provider: 'google',
     name: 'Ayşe Deneme',
@@ -101,14 +101,14 @@ test('Google ve Apple ile giriş', { timeout: 30000 }, async (t) => {
   assert.equal(me.passwordless, true)
   // A second visit goes straight in, and the password form stays shut for this account.
   const again = client()
-  assert.equal(await again.sign('google'), '/#home')
+  assert.equal(await again.sign('google'), '/uygulama#home')
   assert.equal((await again.state()).me.id, me.id)
   for (const password of ['', 'uzun-bir-parola'])
     assert.notEqual((await client().post('login', { email: me.email, password })).status, 200)
   // Deleting needs the address typed out, since there is no password.
   assert.equal((await a.post('delete', { actor: me.id, email: 'x@example.invalid' })).status, 400)
   assert.equal((await a.post('delete', { actor: me.id, email: me.email })).status, 200)
-  assert.equal(await client().sign('google'), '/#join')
+  assert.equal(await client().sign('google'), '/uygulama#join')
 
   // An account with a password is joined only by somebody who knows it.
   const password = 'uzun-bir-parola'
@@ -120,7 +120,7 @@ test('Google ve Apple ile giriş', { timeout: 30000 }, async (t) => {
       q.set('user', JSON.stringify({ name: { firstName: 'Berk', lastName: 'Deneme' } }))
       return q
     }),
-    '/#join',
+    '/uygulama#join',
   )
   const { joining } = await c.state()
   assert.equal(joining.exists, true)
@@ -128,7 +128,7 @@ test('Google ve Apple ile giriş', { timeout: 30000 }, async (t) => {
   assert.equal((await c.post('join', { password: 'yanlis-parola', consent: true, role: 'user', name: 'Berk' })).status, 401)
   assert.equal((await c.post('join', { password })).status, 200)
   assert.equal((await c.state()).me.id, (await b.state()).me.id)
-  assert.equal(await client().sign('apple', 'a-1|berk@example.invalid'), '/#home')
+  assert.equal(await client().sign('apple', 'a-1|berk@example.invalid'), '/uygulama#home')
 })
 test('Sahte veya yarım kalan girişler reddedilir', { timeout: 30000 }, async (t) => {
   const client = await serve(t, { ...keys, APPLE_CLIENT_ID: '' })
@@ -136,19 +136,19 @@ test('Sahte veya yarım kalan girişler reddedilir', { timeout: 30000 }, async (
   assert.deepEqual((await a.state()).providers, ['google'])
   assert.equal((await a.raw('/api/oauth-apple')).status, 404)
   const set = (k, v) => (q) => (q.set(k, v), q)
-  assert.equal(await a.sign('google', 'ok', set('state', 'başka')), '/#login/hata')
-  assert.equal(await a.sign('google', 'g-2|x@example.invalid|false'), '/#login/hata')
-  assert.equal(await a.sign('google', 'g-2|x@example.invalid|nonce'), '/#login/hata')
+  assert.equal(await a.sign('google', 'ok', set('state', 'başka')), '/uygulama#login/hata')
+  assert.equal(await a.sign('google', 'g-2|x@example.invalid|false'), '/uygulama#login/hata')
+  assert.equal(await a.sign('google', 'g-2|x@example.invalid|nonce'), '/uygulama#login/hata')
   assert.equal(
     await a.sign('google', '', set('error', 'access_denied')),
-    '/#login/iptal',
+    '/uygulama#login/iptal',
   )
   // The answer works only in the browser that asked, and only once.
   let query
   await a.sign('google', 'ok', (q) => (query = String(q), q))
   const back = async (c) => (await c.raw('/api/oauth-google-back?' + query)).headers.get('location')
-  assert.equal(await back(client()), '/#login/hata')
-  assert.equal(await back(a), '/#login/hata')
+  assert.equal(await back(client()), '/uygulama#login/hata')
+  assert.equal(await back(a), '/uygulama#login/hata')
   assert.equal((await client().post('join', { name: 'Kimse', role: 'user', consent: true })).status, 410)
   assert.equal((await a.state()).me, null)
 })

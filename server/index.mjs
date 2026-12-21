@@ -22,7 +22,7 @@ const push = pusher(
 const isCall = (title) => title.startsWith('Görüntülü görüşme')
 const real = store(dir, ({ uid, rid, title }) => {
     const call = isCall(title)
-    const url = rid ? '/#' + (call || title.includes('mesaj') ? 'chat/' : 'detail/') + rid : '/#alerts'
+    const url = '/uygulama#' + (rid ? (call || title.includes('mesaj') ? 'chat/' : 'detail/') + rid : 'alerts')
     for (const sub of real.all('SELECT * FROM pushes WHERE uid=?', uid))
       push.send(sub, { title, url, call, tag: (call ? 'call' : 'request') + (rid || '') }).then((ok) => {
         if (!ok) real.run('DELETE FROM pushes WHERE endpoint=?', sub.endpoint)
@@ -208,7 +208,9 @@ createServer(async (req, res) => {
       path = url.pathname
     if (!path.startsWith('/api/')) {
       // The privacy text has an address of its own, which Google and Apple ask for.
-      const name = ['/', '/gizlilik'].includes(path) ? 'index.html' : path.slice(1)
+      const name = path === '/' ? 'index.html'
+        : ['/uygulama', '/uygulama/', '/gizlilik'].includes(path) ? 'uygulama.html'
+        : path.slice(1)
       check(
         /^[\w.-]+$/.test(name) && types[extname(name)] && existsSync(join(root, 'public', name)),
         'Dosya bulunamadı.',
@@ -236,7 +238,7 @@ createServer(async (req, res) => {
         post ? new URLSearchParams((await bytes(req, 20000)).toString()) : url.searchParams,
       )
       const leave = (place, ...cookies) => {
-        res.writeHead(303, { Location: '/#' + place, 'Set-Cookie': cookies })
+        res.writeHead(303, { Location: '/uygulama#' + place, 'Set-Cookie': cookies })
         res.end()
       }
       const gone = 'ekj=; HttpOnly; Path=/; Max-Age=0' + secure

@@ -4,7 +4,7 @@
   "short_name": "Köprü",
   "description": "Türk İşaret Dili ile erişilebilir sosyal dayanışma platformu",
   "lang": "tr",
-  "start_url": "/",
+  "start_url": "/uygulama",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f6f6f9",
@@ -15,8 +15,8 @@
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Destek iste", "url": "/#new" },
-    { "name": "Mesajlar", "url": "/#messages" },
-    { "name": "İletişim kartları", "url": "/#cards" }
+    { "name": "Destek iste", "url": "/uygulama#new" },
+    { "name": "Mesajlar", "url": "/uygulama#messages" },
+    { "name": "İletişim kartları", "url": "/uygulama#cards" }
   ]
 }

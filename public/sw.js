@@ -17,7 +17,7 @@ self.addEventListener('push', (e) => {
       icon: '/icon-192.png',
       badge: '/badge.png',
       lang: 'tr',
-      data: m.url || '/',
+      data: m.url || '/uygulama',
     }),
   )
 })
@@ -26,7 +26,9 @@ self.addEventListener('notificationclick', (e) => {
   const url = new URL(e.notification.data, self.location.origin).href
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (open) => {
-      const page = open[0]
+      const page = open.find((client) =>
+        ['/uygulama', '/uygulama/', '/uygulama.html', '/gizlilik'].includes(new URL(client.url).pathname),
+      )
       if (!page) return self.clients.openWindow(url)
       await page.focus()
       page.postMessage({ open: url })

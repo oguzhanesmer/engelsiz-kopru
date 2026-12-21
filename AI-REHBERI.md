@@ -10,6 +10,7 @@ Node.js 24 veya üzeri kuruluysa Windows’ta `Baslat.cmd` ile hazır web sürü
 
 | Konu | Başlangıç dosyaları |
 | --- | --- |
+| Tanıtım sitesi (`/`) ve uygulama (`/uygulama`) | `public/index.html`, `public/tanitim.css`, `public/tanitim.js` ve `public/uygulama.html`. Bunlar doğrudan sunulur. |
 | Web gezinmesi, ana sayfa, ortak bileşenler | `src/main.tsx`, `src/Actions.tsx`, `src/core.tsx`, `src/ui.tsx` |
 | Karşılama, giriş, kayıt | `src/auth.tsx` |
 | Profil fotoğrafı seçme ve kırpma | `src/photo.tsx` (iki sürümde aynı dosya) |
