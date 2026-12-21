@@ -5,6 +5,7 @@ import {
   RefreshCw,
   PhoneOff,
   Maximize,
+  Minimize,
   SendHorizontal,
   Captions,
   Mic,
@@ -37,6 +38,7 @@ export function Chat({ r }: { r: Ticket }) {
     [caption, F] = useState(''),
     [subtitles, U] = useState(false),
     [recording, setRecording] = useState(false),
+    [full, setFull] = useState(false),
     [mirrored, setMirrored] = useState(true)
   const log = useRef<HTMLDivElement>(null),
     local = useRef<HTMLVideoElement>(null),
@@ -46,6 +48,9 @@ export function Chat({ r }: { r: Ticket }) {
     pc = useRef<RTCPeerConnection | null>(null),
     front = useRef(true),
     rec = useRef<any>(null),
+    // Captions go straight to the other phone once the call is connected.
+    channel = useRef<RTCDataChannel | null>(null),
+    sentAt = useRef(0),
     generation = useRef(0)
   const hasRelay = d.ice.some((x) => [x.urls].flat().some((u) => /^turns?:/.test(u)))
   const signal = (kind, signal = 'end') => api('signal', { id, actor: me.id, kind, signal })
@@ -54,8 +59,10 @@ export function Chat({ r }: { r: Ticket }) {
     if (tell && (pc.current || incoming)) signal('hang').catch(() => {})
     rec.current?.abort()
     rec.current = null
+    channel.current = null
     U(false)
     F('')
+    leaveFull()
     stream.current?.getTracks().forEach((t) => t.stop())
     stream.current = null
     if (pc.current) {
@@ -138,10 +145,34 @@ export function Chat({ r }: { r: Ticket }) {
   }, [waiting])
   useEffect(() => {
     if (caption) {
-      const t = setTimeout(() => F(''), 6000)
+      const t = setTimeout(() => F(''), 5000)
       return () => clearTimeout(t)
     }
   }, [caption])
+  useEffect(() => {
+    // Leaving with the Escape key or the phone's own gesture ends the mode here as well.
+    const left = () => !document.fullscreenElement && setFull(false)
+    document.addEventListener('fullscreenchange', left)
+    return () => document.removeEventListener('fullscreenchange', left)
+  }, [])
+  function leaveFull() {
+    setFull(false)
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  }
+  function enterFull() {
+    // iPhone has no full screen for pages: the call then covers the whole page instead.
+    setFull(true)
+    document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
+  }
+  /** Sends what is being said while it is said; the server is only the fallback. */
+  function sendCaption(words: string, final: boolean) {
+    const open = channel.current?.readyState === 'open'
+    if (open) return channel.current!.send(words)
+    const now = Date.now()
+    if (!final && now - sentAt.current < 700) return
+    sentAt.current = now
+    signal('caption', words).catch(() => {})
+  }
   async function send(value: string) {
     if (value.trim() && (await act('send', { id, text: value }))) T('')
   }
@@ -169,6 +200,10 @@ export function Chat({ r }: { r: Ticket }) {
       if (local.current) local.current.srcObject = media
       const c = (pc.current = new RTCPeerConnection({ iceServers: d.ice }))
       media.getTracks().forEach((t) => c.addTrack(t, media))
+      // Agreed on both sides in advance, so it needs no offer of its own.
+      const words = c.createDataChannel('captions', { negotiated: true, id: 0, ordered: true })
+      words.onmessage = (e) => F(String(e.data).slice(0, 500))
+      channel.current = words
       c.ontrack = (e) => {
         if (remote.current) remote.current.srcObject = e.streams[0]
       }
@@ -236,7 +271,12 @@ export function Chat({ r }: { r: Ticket }) {
     }
   }
   async function subtitlesToggle() {
-    if (subtitles) return rec.current?.stop()
+    if (subtitles) {
+      const a = rec.current
+      rec.current = null
+      a?.stop()
+      return U(false)
+    }
     if (
       !(await ask(
         'Konuşman tarayıcının tanıma hizmetine ve altyazı olarak karşı tarafa iletilecek. Kabul ediyor musun?',
@@ -249,9 +289,30 @@ export function Chat({ r }: { r: Ticket }) {
     const a = (rec.current = new Recognition())
     a.lang = 'tr-TR'
     a.continuous = true
-    a.onresult = (e) => signal('caption', e.results[e.resultIndex][0].transcript).catch(() => {})
-    a.onerror = () => toast('Otomatik altyazı kullanılamıyor.')
-    a.onend = () => U(false)
+    // Words arrive while the sentence is still being spoken, not only at its end.
+    a.interimResults = true
+    a.onresult = (e) => {
+      const last = e.results[e.results.length - 1]
+      const words = last[0].transcript.trim()
+      if (words) sendCaption(words, last.isFinal)
+    }
+    a.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return
+      rec.current = null
+      toast('Otomatik altyazı kullanılamıyor.')
+    }
+    // Browsers end recognition after a pause; it goes on until the person stops it.
+    a.onend = () => {
+      if (rec.current === a && pc.current) {
+        try {
+          return a.start()
+        } catch {
+          /* Ended for good. */
+        }
+      }
+      if (rec.current === a) rec.current = null
+      U(false)
+    }
     a.start()
     U(true)
   }
@@ -287,12 +348,22 @@ export function Chat({ r }: { r: Ticket }) {
         <CallAlert peer={r.peer} answer={() => start(incoming)} reject={() => stop()} />
       )}
       {!!status && (
-        <div ref={stage} className="stage">
+        <div ref={stage} className={'stage' + (full ? ' full' : '')}>
+          {full && (
+            <div className="fullBar">
+              <button aria-label="Tam ekrandan çık" onClick={leaveFull}>
+                <Minimize />
+              </button>
+              <button className="hang" aria-label="Görüşmeyi bitir" onClick={() => stop()}>
+                <PhoneOff />
+              </button>
+            </div>
+          )}
           <div className="videos">
             <video ref={remote} autoPlay playsInline />
             {/* Like a mirror for the person in front of it; the other side sees the true picture. */}
             <video ref={local} className={mirrored ? 'mirror' : ''} muted autoPlay playsInline />
-            {caption && <span>{caption}</span>}
+            {caption && <span aria-live="polite">{caption}</span>}
           </div>
           <p role="status">{status}</p>
           <div className="callBar">
@@ -314,7 +385,12 @@ export function Chat({ r }: { r: Ticket }) {
                 if (stream.current) {
                   stream.current.getAudioTracks()[0].enabled = !mic
                   A(!mic)
-                  if (mic) rec.current?.stop()
+                  if (mic && rec.current) {
+                    const a = rec.current
+                    rec.current = null
+                    a.stop()
+                    U(false)
+                  }
                 }
               }}
             >
@@ -335,13 +411,7 @@ export function Chat({ r }: { r: Ticket }) {
                 {subtitles ? 'Altyazıyı durdur' : 'Altyazı gönder'}
               </button>
             )}
-            <button
-              onClick={() =>
-                document.fullscreenElement
-                  ? document.exitFullscreen()
-                  : stage.current?.requestFullscreen?.()
-              }
-            >
+            <button onClick={enterFull}>
               <i>
                 <Maximize />
               </i>

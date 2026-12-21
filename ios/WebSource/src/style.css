@@ -1941,6 +1941,42 @@ main section:not(.stack) > * + .note {
   font-size: 1.125rem;
   text-align: center;
 }
+/* Full screen: the call covers the page, also beyond the phone frame on a computer. */
+.stage.full {
+  position: fixed;
+  z-index: 60;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+}
+.stage.full > p,
+.stage.full .callBar {
+  display: none;
+}
+.stage.full .videos span {
+  bottom: max(20px, env(safe-area-inset-bottom));
+  font-size: 1.375rem;
+}
+.fullBar {
+  position: absolute;
+  z-index: 1;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  display: grid;
+  gap: 12px;
+}
+.fullBar button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgb(51 54 63 / 85%);
+  color: #fff;
+}
+.fullBar .hang {
+  background: #c9352b;
+}
 .callBar {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
