@@ -39,7 +39,7 @@ import {
 import { Tid } from './tid'
 import { LegalText } from './auth'
 import { ask, Field, PasswordField } from './ui'
-import { sample } from './ring'
+import { canVibrate, sample, vibrate as pulse } from './ring'
 import {
   useApp,
   Title,
@@ -299,7 +299,7 @@ export function Access() {
           />
           Görüntülü aramalarda zil sesi
         </label>
-        {'vibrate' in navigator ? (
+        {canVibrate() ? (
           <label className="check toggle">
             <input
               type="checkbox"
@@ -307,7 +307,7 @@ export function Access() {
               onChange={() => {
                 V(!vibrate)
                 localStorage.vibrate = +!vibrate
-                if (!vibrate) navigator.vibrate(100)
+                if (!vibrate) pulse(100)
               }}
             />
             Yeni bildirimlerde ve aramalarda titreşim

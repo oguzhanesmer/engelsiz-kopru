@@ -435,7 +435,9 @@ createServer(async (req, res) => {
     check(u?.enabled, 'Oturum açman gerekiyor.', 401)
     if (!post && action === 'chat') {
       const id = Number(url.searchParams.get('id'))
-      const messages = s.chat(u, id)
+      const signalsOnly = url.searchParams.get('signals') === '1'
+      if (signalsOnly) s.checkChat(u, id)
+      const messages = signalsOnly ? undefined : s.chat(u, id)
       const signals =
         calls
           .get((demo ? hash : 'r') + ':' + id)
@@ -467,7 +469,8 @@ createServer(async (req, res) => {
       return res.end(Buffer.from(pdf.split(',')[1], 'base64'))
     }
     check(post)
-    limit(hash, 180)
+    if (action === 'signal' && b.kind === 'caption') limit(hash + ':captions', 360)
+    else limit(hash, 180)
     if (upload) {
       check(Number(url.searchParams.get('actor')) === uid, 'Hesap değişti. Sayfayı yenileyin.', 409)
       limit(hash + 'clip', 10)
@@ -533,8 +536,12 @@ createServer(async (req, res) => {
         )
       }
       if (kind === 'hang') box.list = []
-      box.time = Date.now()
-      box.list.push({ uid, kind, signal: str(b.signal, 1, 65000), seq: box.time })
+      if (kind === 'caption') {
+        // Keep the offer/answer even when one participant sends frequent partial results.
+        box.list = box.list.filter((x) => x.uid !== uid || x.kind !== 'caption')
+      }
+      box.time = Math.max(Date.now(), (box.time || 0) + 1)
+      box.list.push({ uid, kind, signal: str(b.signal, 1, kind === 'caption' ? 500 : 65000), seq: box.time })
       box.list = box.list.slice(-25)
       calls.set(k, box)
       return send({})

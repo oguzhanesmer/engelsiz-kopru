@@ -52,23 +52,38 @@ function repeat(notes: Note[], every: number, volume: number) {
     out?.disconnect()
   }
 }
+function nativeHaptics() {
+  return (window as any).webkit?.messageHandlers?.callHaptic
+}
+export const canVibrate = () => typeof navigator.vibrate === 'function' || !!nativeHaptics()
 export function vibrate(pattern: number | number[]) {
-  if (localStorage.vibrate !== '0') navigator.vibrate?.(pattern)
+  if (localStorage.vibrate === '0' || document.hidden) return
+  try {
+    if (nativeHaptics()) nativeHaptics().postMessage('pulse')
+    else navigator.vibrate?.(pattern)
+  } catch {
+    // Some embedded browsers expose the API but deny access.
+  }
+}
+function alertLoop(notes: Note[], every: number, volume: number, pattern: number[]) {
+  const buzz = () => vibrate(pattern)
+  buzz()
+  const timer = setInterval(buzz, every)
+  document.addEventListener('visibilitychange', buzz)
+  const silence = repeat(notes, every, volume)
+  return () => {
+    clearInterval(timer)
+    document.removeEventListener('visibilitychange', buzz)
+    silence()
+    navigator.vibrate?.(0)
+  }
 }
 /** Somebody is calling: sound and vibration together. */
 export function ring() {
-  const buzz = () => vibrate([700, 200, 700, 200, 700])
-  buzz()
-  const timer = setInterval(buzz, 2900)
-  const silence = repeat(incoming, 2900, 0.5)
-  return () => {
-    clearInterval(timer)
-    navigator.vibrate?.(0)
-    silence()
-  }
+  return alertLoop(incoming, 2900, 0.5, [600, 180, 600, 180, 600])
 }
 /** Waiting for the other side to answer. */
-export const ringback = () => repeat(outgoing, 4000, 0.12)
+export const ringback = () => alertLoop(outgoing, 4000, 0.12, [120, 90, 120])
 /** Lets the person hear the sound when turning it on. */
 export function sample() {
   unlock()

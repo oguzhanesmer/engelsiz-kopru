@@ -341,7 +341,7 @@ function Content({ page, id }) {
     ) : page === 'detail' ? (
       <Detail r={ticket} />
     ) : (
-      <Chat r={ticket} />
+      <Chat key={d.me.id + ':' + ticket.id} r={ticket} />
     )
   if (['new', 'plan', 'video'].includes(page) && d.me.role === 'user')
     return <RequestForm page={page} />
@@ -420,7 +420,7 @@ function App() {
             /* In-app notifications stay available. */
           }
         }
-        if (localStorage.vibrate !== '0') navigator.vibrate?.(120)
+        if (!next.call && localStorage.vibrate !== '0') navigator.vibrate?.(120)
         if (!lock.current) toast(next.alerts[0].title)
       }
       last.current = key

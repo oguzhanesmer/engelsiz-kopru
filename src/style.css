@@ -1923,9 +1923,9 @@ main section:not(.stack) > * + .note {
 }
 .videos video + video {
   position: absolute;
-  top: 16px;
+  top: max(16px, env(safe-area-inset-top));
   right: 16px;
-  width: 27%;
+  width: min(27%, 180px, 24dvh);
   height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
@@ -1933,6 +1933,9 @@ main section:not(.stack) > * + .note {
   background: #24262e;
 }
 .videos span {
+  overflow-wrap: anywhere;
+  max-height: 45%;
+  overflow-y: auto;
   position: absolute;
   inset: auto 16px 12px;
   padding: 8px 12px;
@@ -1949,6 +1952,15 @@ main section:not(.stack) > * + .note {
   height: 100dvh;
   border-radius: 0;
 }
+#root:has(.stage.full) {
+  width: 100vw;
+  height: 100dvh;
+  padding: 0;
+  border-radius: 0;
+}
+#root:has(.stage.full) :is(.statusBar, .tabBar) {
+  display: none;
+}
 .stage.full > p,
 .stage.full .callBar {
   display: none;
@@ -1961,7 +1973,7 @@ main section:not(.stack) > * + .note {
   position: absolute;
   z-index: 1;
   top: max(16px, env(safe-area-inset-top));
-  left: 16px;
+  left: max(16px, env(safe-area-inset-left));
   display: grid;
   gap: 12px;
 }

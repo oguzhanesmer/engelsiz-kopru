@@ -21,7 +21,9 @@ import { CallAlert, answering } from './call'
 import { Recorder, canRecord } from './recorder'
 import { ringback, vibrate } from './ring'
 import { camera as cameraSize, lowDelay, reachable, smooth } from './stream'
-type Message = { clip: number; uid: number; id: number; sent: number; content: string; seen: boolean }
+type Message = { clip: number; uid: number; id: number; sent: number; content: string; seen: boolean; pinned: boolean }
+/** Marks a camera report on the captions channel; speech never starts with it. */
+const cameraNote = '\u0001camera:'
 export function Chat({ r }: { r: Ticket }) {
   const { d, act, toast, busy } = useApp(),
     me = d.me,
@@ -39,7 +41,26 @@ export function Chat({ r }: { r: Ticket }) {
     [subtitles, U] = useState(false),
     [recording, setRecording] = useState(false),
     [full, setFull] = useState(false),
-    [mirrored, setMirrored] = useState(true)
+    [mirrored, setMirrored] = useState(true),
+    // The other side starts on its front camera and reports when it switches.
+    [remoteMirrored, setRemoteMirrored] = useState(true),
+    [selected, select] = useState<number | null>(null)
+  const menu = useRef<HTMLDialogElement>(null)
+  const chosen = messages.find((m) => m.id === selected)
+  const pinned = messages.find((m) => m.pinned)
+  const revision = useRef(0)
+  useEffect(() => {
+    if (chosen && !menu.current?.open) menu.current?.showModal()
+    if (!chosen) menu.current?.close()
+  }, [chosen?.id])
+  async function changeMessage(m: Message, action: 'pinMessage' | 'unpinMessage') {
+    menu.current?.close()
+    select(null)
+    if (await act(action, { id, message: m.id })) {
+      revision.current++
+      M((list) => list.map((item) => ({ ...item, pinned: action === 'pinMessage' ? item.id === m.id : item.pinned && item.id !== m.id })))
+    }
+  }
   const log = useRef<HTMLDivElement>(null),
     local = useRef<HTMLVideoElement>(null),
     remote = useRef<HTMLVideoElement>(null),
@@ -51,6 +72,8 @@ export function Chat({ r }: { r: Ticket }) {
     // Captions go straight to the other phone once the call is connected.
     channel = useRef<RTCDataChannel | null>(null),
     sentAt = useRef(0),
+    directCaption = useRef(false),
+    captionTimer = useRef<number | undefined>(undefined),
     generation = useRef(0)
   const hasRelay = d.ice.some((x) => [x.urls].flat().some((u) => /^turns?:/.test(u)))
   const signal = (kind, signal = 'end') => api('signal', { id, actor: me.id, kind, signal })
@@ -60,6 +83,9 @@ export function Chat({ r }: { r: Ticket }) {
     rec.current?.abort()
     rec.current = null
     channel.current = null
+    clearTimeout(captionTimer.current)
+    directCaption.current = false
+    sentAt.current = 0
     U(false)
     F('')
     leaveFull()
@@ -81,23 +107,23 @@ export function Chat({ r }: { r: Ticket }) {
       polling = false,
       after = 0,
       read = 0,
-      turn = 0
+      nextChat = 0
     async function poll() {
-      // Twice as often while a call is being set up.
+      // Only fetch the transcript once a second, even during call signalling.
       const dialling = pc.current && pc.current.connectionState !== 'connected'
-      if (turn++ % 2 && !dialling) return
+      const signalsOnly = Date.now() < nextChat
+      if (signalsOnly && (!pc.current || (!dialling && channel.current?.readyState === 'open'))) return
       if (polling || (document.hidden && !pc.current)) return
       polling = true
+      if (!signalsOnly) nextChat = Date.now() + 950
       try {
-        const data = await api('chat?id=' + id + '&after=' + after)
+        const version = revision.current
+        const data = await api('chat?id=' + id + '&after=' + after + (signalsOnly ? '&signals=1' : ''))
         if (!alive) return
         O(false)
-        M(data.messages)
-        setLoaded(true)
-        const m = data.messages.at(-1)
-        if (m && m.id > read && !document.hidden) {
-          await api('read', { id, last: m.id, actor: me.id })
-          read = m.id
+        if (data.messages && version === revision.current) {
+          M(data.messages)
+          setLoaded(true)
         }
         for (const x of data.signals) {
           if (!alive || x.seq <= after || !active) continue
@@ -115,7 +141,12 @@ export function Chat({ r }: { r: Ticket }) {
           }
           if (x.kind === 'answer' && pc.current?.signalingState === 'have-local-offer')
             await pc.current.setRemoteDescription(JSON.parse(x.signal))
-          if (x.kind === 'caption' && pc.current) F(x.signal)
+          if (x.kind === 'caption' && pc.current && !directCaption.current) F(x.signal)
+        }
+        const m = data.messages?.at(-1)
+        if (m && m.id > read && !document.hidden) {
+          await api('read', { id, last: m.id, actor: me.id })
+          read = m.id
         }
       } catch {
         if (alive) O(true)
@@ -124,7 +155,7 @@ export function Chat({ r }: { r: Ticket }) {
       }
     }
     poll()
-    const interval = setInterval(poll, 500)
+    const interval = setInterval(poll, 250)
     return () => {
       alive = false
       clearInterval(interval)
@@ -133,7 +164,7 @@ export function Chat({ r }: { r: Ticket }) {
   }, [id, active, me.id])
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [messages.length])
+  }, [messages.at(-1)?.id])
   useEffect(() => {
     // The camera can be ready before the call screen is drawn.
     if (local.current && stream.current && local.current.srcObject !== stream.current)
@@ -145,6 +176,8 @@ export function Chat({ r }: { r: Ticket }) {
   }, [waiting])
   useEffect(() => {
     if (caption) {
+      const line = stage.current?.querySelector('.videos span')
+      if (line) line.scrollTop = line.scrollHeight
       const t = setTimeout(() => F(''), 5000)
       return () => clearTimeout(t)
     }
@@ -152,26 +185,44 @@ export function Chat({ r }: { r: Ticket }) {
   useEffect(() => {
     // Leaving with the Escape key or the phone's own gesture ends the mode here as well.
     const left = () => !document.fullscreenElement && setFull(false)
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.fullscreenElement) setFull(false)
+    }
     document.addEventListener('fullscreenchange', left)
-    return () => document.removeEventListener('fullscreenchange', left)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('fullscreenchange', left)
+      document.removeEventListener('keydown', escape)
+    }
   }, [])
   function leaveFull() {
     setFull(false)
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    if (document.fullscreenElement && document.fullscreenElement === stage.current)
+      document.exitFullscreen().catch(() => {})
   }
   function enterFull() {
     // iPhone has no full screen for pages: the call then covers the whole page instead.
     setFull(true)
-    document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
+    stage.current?.requestFullscreen?.().catch(() => {})
   }
   /** Sends what is being said while it is said; the server is only the fallback. */
   function sendCaption(words: string, final: boolean) {
-    const open = channel.current?.readyState === 'open'
-    if (open) return channel.current!.send(words)
-    const now = Date.now()
-    if (!final && now - sentAt.current < 700) return
-    sentAt.current = now
-    signal('caption', words).catch(() => {})
+    clearTimeout(captionTimer.current)
+    const line = words.slice(-500)
+    const dc = channel.current
+    if (dc?.readyState === 'open') {
+      try {
+        dc.send(line)
+        return
+      } catch { /* The channel may be closing. */ }
+    }
+    const delay = 220 - (Date.now() - sentAt.current)
+    if (!final && delay > 0) {
+      captionTimer.current = window.setTimeout(() => sendCaption(line, false), delay)
+      return
+    }
+    sentAt.current = Date.now()
+    signal('caption', line).catch(() => {})
   }
   async function send(value: string) {
     if (value.trim() && (await act('send', { id, text: value }))) T('')
@@ -197,13 +248,29 @@ export function Chat({ r }: { r: Ticket }) {
       smooth(media.getVideoTracks()[0])
       front.current = true
       setMirrored(true)
+      setRemoteMirrored(true)
       if (local.current) local.current.srcObject = media
       const c = (pc.current = new RTCPeerConnection({ iceServers: d.ice }))
       media.getTracks().forEach((t) => c.addTrack(t, media))
       // Agreed on both sides in advance, so it needs no offer of its own.
-      const words = c.createDataChannel('captions', { negotiated: true, id: 0, ordered: true })
-      words.onmessage = (e) => F(String(e.data).slice(0, 500))
-      channel.current = words
+      try {
+        const words = c.createDataChannel('captions', { negotiated: true, id: 0, ordered: true })
+        words.onopen = () => sendCamera()
+        words.onmessage = (e) => {
+          if (pc.current !== c) return
+          const text = String(e.data)
+          if (text.startsWith(cameraNote)) return setRemoteMirrored(text.slice(cameraNote.length) === 'front')
+          directCaption.current = true
+          F(text.slice(-500))
+        }
+        words.onclose = () => {
+          if (pc.current === c) directCaption.current = false
+        }
+        channel.current = words
+      } catch {
+        // Video can work without a data channel. Use the signalling endpoint for captions.
+        channel.current = null
+      }
       c.ontrack = (e) => {
         if (remote.current) remote.current.srcObject = e.streams[0]
       }
@@ -243,6 +310,14 @@ export function Chat({ r }: { r: Ticket }) {
       }
     }
   }
+  /** Tells the other phone which camera is on, so it shows the front camera as a mirror too. */
+  function sendCamera() {
+    const dc = channel.current
+    if (dc?.readyState !== 'open') return
+    try {
+      dc.send(cameraNote + (front.current ? 'front' : 'back'))
+    } catch { /* The channel may be closing. */ }
+  }
   async function flip() {
     try {
       const media = await navigator.mediaDevices.getUserMedia({
@@ -265,6 +340,7 @@ export function Chat({ r }: { r: Ticket }) {
       stream.current.addTrack(next)
       front.current = !front.current
       setMirrored(front.current)
+      sendCamera()
       if (local.current) local.current.srcObject = stream.current
     } catch {
       toast('Diğer kamera kullanılamıyor.')
@@ -272,6 +348,7 @@ export function Chat({ r }: { r: Ticket }) {
   }
   async function subtitlesToggle() {
     if (subtitles) {
+      clearTimeout(captionTimer.current)
       const a = rec.current
       rec.current = null
       a?.stop()
@@ -292,8 +369,14 @@ export function Chat({ r }: { r: Ticket }) {
     // Words arrive while the sentence is still being spoken, not only at its end.
     a.interimResults = true
     a.onresult = (e) => {
+      if (rec.current !== a || !e.results.length) return
       const last = e.results[e.results.length - 1]
-      const words = last[0].transcript.trim()
+      const parts: string[] = []
+      let first = e.resultIndex ?? e.results.length - 1
+      while (first > 0 && !e.results[first - 1].isFinal) first--
+      for (let i = first; i < e.results.length; i++)
+        parts.push(e.results[i][0].transcript.trim())
+      const words = parts.join(' ').trim()
       if (words) sendCaption(words, last.isFinal)
     }
     a.onerror = (e) => {
@@ -313,8 +396,13 @@ export function Chat({ r }: { r: Ticket }) {
       if (rec.current === a) rec.current = null
       U(false)
     }
-    a.start()
-    U(true)
+    try {
+      a.start()
+      U(true)
+    } catch {
+      rec.current = null
+      toast('Otomatik altyazı başlatılamadı.')
+    }
   }
   if (!r.peer || (!active && !r.last))
     return (
@@ -360,8 +448,8 @@ export function Chat({ r }: { r: Ticket }) {
             </div>
           )}
           <div className="videos">
-            <video ref={remote} autoPlay playsInline />
-            {/* Like a mirror for the person in front of it; the other side sees the true picture. */}
+            {/* A front camera is shown as a mirror on both phones. */}
+            <video ref={remote} className={remoteMirrored ? 'mirror' : ''} autoPlay playsInline />
             <video ref={local} className={mirrored ? 'mirror' : ''} muted autoPlay playsInline />
             {caption && <span aria-live="polite">{caption}</span>}
           </div>
@@ -386,6 +474,7 @@ export function Chat({ r }: { r: Ticket }) {
                   stream.current.getAudioTracks()[0].enabled = !mic
                   A(!mic)
                   if (mic && rec.current) {
+                    clearTimeout(captionTimer.current)
                     const a = rec.current
                     rec.current = null
                     a.stop()
