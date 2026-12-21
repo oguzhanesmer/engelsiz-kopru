@@ -1277,6 +1277,23 @@ fieldset > .categories {
   border-color: var(--ink);
   color: #fff;
 }
+.roleChoices label {
+  align-items: flex-start;
+  padding: 11px 13px;
+}
+.roleChoices strong {
+  display: block;
+  font-size: 0.9375rem;
+}
+.roleChoices small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.roleChoices label:has(:checked) small {
+  color: inherit;
+  opacity: 0.85;
+}
 .categories label:has(:focus-visible) {
   outline: 2.5px solid var(--blue);
   outline-offset: 2px;

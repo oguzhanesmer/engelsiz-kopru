@@ -53,6 +53,36 @@ const roleOptions = [
   ['user', 'Destek Alan'],
   ['vol', 'Gönüllü (TİD)'],
 ]
+const roleHints = {
+  user: 'Türk İşaret Dili desteği almak istiyorum.',
+  vol: 'TİD biliyorum, gönüllü olarak destek vereceğim.',
+}
+/** Who the account is for, asked inside the form so it is hard to miss. */
+function RoleField({ role, choose }) {
+  return (
+    <fieldset className="roleField">
+      <legend>Hesap türü</legend>
+      <div className="categories roleChoices">
+        {roleOptions.map(([value, label]) => (
+          <label key={value}>
+            <input
+              type="radio"
+              name="role"
+              value={value}
+              required
+              checked={role === value}
+              onChange={() => choose(value)}
+            />
+            <span>
+              <strong>{label}</strong>
+              <small>{roleHints[value]}</small>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
 const roleText = {
   user: 'Gönüllü veya destek alan olarak kaydol.',
   vol: 'Türk İşaret Dili biliyorsan destek ver.',
@@ -136,9 +166,6 @@ export function Auth({ register }) {
       >
         {register ? (
           <>
-            {role !== 'org' && (
-              <Options className="dark" items={roleOptions} value={role} set={choose} />
-            )}
             <Field
               label={role === 'org' ? 'Kurum adı' : 'Ad Soyad'}
               name="name"
@@ -168,6 +195,7 @@ export function Auth({ register }) {
               maxLength={128}
               hint="En az 10 karakter"
             />
+            {role !== 'org' && <RoleField role={role} choose={choose} />}
             <div className="check">
               <input type="checkbox" name="consent" id="consent" required />
               <span>
