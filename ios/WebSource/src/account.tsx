@@ -248,7 +248,7 @@ const phrases = [
   writeHere,
   'Yardımınıza ihtiyacım var.',
 ]
-function ReadAloud({ text, speech, className }) {
+function ReadAloud({ text, speech, className, label = 'Sesli oku' }) {
   return (
     <div className="readAloud">
       <button
@@ -257,7 +257,7 @@ function ReadAloud({ text, speech, className }) {
         onClick={() => (speech.reading ? speech.stop() : speech.read(text))}
       >
         {speech.reading ? <VolumeX /> : <Volume2 />}
-        {speech.reading ? 'Okumayı durdur' : 'Sesli oku'}
+        {speech.reading ? 'Okumayı durdur' : label}
       </button>
       <p className="speechNote" role="status">
         {speech.note}
@@ -353,7 +353,16 @@ export function Cards() {
               </button>
             </>
           )}
-          <ReadAloud text={text} speech={speech} className="primary pillBtn" />
+          {text === writeHere && reply.trim() ? (
+            <ReadAloud
+              text={reply}
+              speech={speech}
+              className="primary pillBtn"
+              label="Yazılanı sesli oku"
+            />
+          ) : (
+            <ReadAloud text={text} speech={speech} className="primary pillBtn" />
+          )}
         </div>
       </dialog>
     </div>
