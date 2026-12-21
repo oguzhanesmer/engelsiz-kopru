@@ -2492,6 +2492,9 @@ fieldset .tidButton {
   grid-area: 1 / 1;
 }
 #splash {
+  /* uygulama.html covers the screen with it before this file loads. */
+  position: relative;
+  inset: auto;
   z-index: 40;
   width: var(--frame-w);
   height: var(--frame-h);
@@ -2509,6 +2512,9 @@ fieldset .tidButton {
   cursor: default;
   user-select: none;
   -webkit-user-select: none;
+}
+#splash > * {
+  visibility: visible;
 }
 #splash svg {
   width: 132px;

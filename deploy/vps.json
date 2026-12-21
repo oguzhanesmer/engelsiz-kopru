@@ -5,7 +5,7 @@
  "kurulu": {
   "common.js": "bda8408ab5388c3ee512c0394107097f0488aca3206c6401b8e3f904e9e9844a",
   "public/app.js.LEGAL.txt": "b0f578720c3cda257868108d7295bb78a4535609648dccc4116da960f61520a8",
-  "public/app.webmanifest": "2ca3bf58e59e06ef0457ed22468444da5e00d0945770f624d7aa0940bf74d36e",
+  "public/app.webmanifest": "9953d104d1b60b2973ad416ad4802b82c237abcd838287b1d8069dec6c00d87e",
   "public/badge.png": "c1e1f60ca6e76398bf22ea9a7bc3cb4a410ea61d949487caa56e6ac1aeff335e",
   "public/chunk-chunk-V4FUZMKR.js": "11247d28c5c2fb3d976002c2b55fecb6ba19fd88153e11d2c7af5832fd6ff331",
   "public/chunk-districts-VU6P3C5L.js": "5e1c5260df4a20fc6ce59a5b945bacaa6bf951cc4dfd9b981532ce32c6c59de3",
@@ -21,7 +21,7 @@
   "public/sw.js": "9ff6c99e4f669c937754d1a80d5767d62c365370d83fe892b3cb1a6535ad55a5",
   "public/tanitim.css": "0fefcc40c2c4b2ca020b65587029b9bbfb791bb6730b39c4f1f5de6b19c7ccd6",
   "public/tanitim.js": "30a875057686d8eb741bba3539ea140f2205834107bbf1ff54f38c44e926d9cc",
-  "public/uygulama.html": "6221cf3180fc01f6882a7f7a65155bc1896ef73fb89c3092b10c87383657f038",
+  "public/uygulama.html": "76715fa2c8ac5ddd1cb3ee7a79c34b3dd7e11ae543b225fba7eff3b8b6235cba",
   "server/demo.mjs": "95ead6160dcb281a4a91b6dba6ff67988d03a91c6bd8a36dce441ef9218de1c2",
   "server/hosting.mjs": "86a91a317f7272b8fbfcb73b080298c4428a45dbcddeb7cec20735da942845ff",
   "server/match.mjs": "09df158587e862adcd9284f6a0d2998dd8bf912acccdeb59d349890e8a9125f7",
@@ -32,7 +32,7 @@
   "public/chunk-chunk-L7YAQP7K.js.LEGAL.txt": "83d4b21c721cc302339b6d133416c0725e0a04cb620f263b14caed37899b1a3e",
   "public/chunk-map-OZOMASWW.js": "f86ae664ef52c4bae4d640db96ea7323fda905c4f2989370f2d501676ee23bf3",
   "public/chunk-map-OZOMASWW.js.LEGAL.txt": "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964",
-  "public/app.css": "8f6fe640c34a355f0b86329bb80202898c75b608cdb28e0d2631680e6c1407a7",
+  "public/app.css": "999790a669b63b8153a0708455bbf86c97d73989ab54061356d5f7d11d3a410e",
   "public/app.js": "491b04ec3e1478c8846ec0642cbde0299a59d74405362b640392c1a0c1f73d66",
   "server/index.mjs": "13128a2e5fb0e23c39cb924ce749135933b5b4a209ae0d5d76f61cea121177d1",
   "server/schema.sql": "1d19409a345528115c9a52db836430129a0bbb34ededffe03d35e58dab36b600",
@@ -44,7 +44,20 @@
   "public/chunk-chunk-2DD3NJNN.js": "8b0a548ed82cd7afd8e989930d523412716350e81b0d2b8a78c1a3098a2a4a16",
   "public/chunk-chunk-2DD3NJNN.js.LEGAL.txt": "83d4b21c721cc302339b6d133416c0725e0a04cb620f263b14caed37899b1a3e",
   "public/chunk-map-MANSANDX.js": "7b10fb40bbb75e58b1c6e61ede24b932ebaef1587b4172b6df159840915b7dcd",
-  "public/chunk-map-MANSANDX.js.LEGAL.txt": "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964"
+  "public/chunk-map-MANSANDX.js.LEGAL.txt": "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964",
+  "public/launch-1125x2436.png": "0e9dc3cdfadba66fc4ed286ed0c11a623f062cdc039212e4c2e583728905d38b",
+  "public/launch-1170x2532.png": "9b5e3122e2ef5e1a9f0e03c44347b3b5bd526d4ec87edc2de7d248be1edb18f9",
+  "public/launch-1179x2556.png": "a0a19ef9b390d3a88fabe96703ba2321a97af6ca3311eb0cdb6d3458814b90e2",
+  "public/launch-1206x2622.png": "7df9a12f1d35c0f4a2426386a3aa938c43c67b71f85ef615a3f30743f2f2245b",
+  "public/launch-1242x2208.png": "c9e021f53cc080b985cb6efc2558251cc3ea74d0e16e9fdf8e4630ad6be979e8",
+  "public/launch-1242x2688.png": "53394481b8b679c499039bbb637d2a4e3072f02dc5982a3324761c874f341843",
+  "public/launch-1260x2736.png": "0f635b5d9cdc4fd801cd05cad7f69c5a8cf68f006c18235bfc632172b892bfee",
+  "public/launch-1284x2778.png": "74db51b903a8df81581df15a46b59162ed8a5b66bc83a590308f1e508b3008f7",
+  "public/launch-1290x2796.png": "547eee84fe4681d2d834d8570e27e55522595359ee15d49715102b384a70770c",
+  "public/launch-1320x2868.png": "2b564f508f35e569374c4f9b7602e9db09e9cd3e2af17719129afd2576bf89a8",
+  "public/launch-640x1136.png": "37453770fcda9efdf336d88303d207e99b26ea65b83d2de57e9c0a65901485eb",
+  "public/launch-750x1334.png": "ea00223ba1a4b15bd754e3b120cf0ea8ad031e363bd59dd541bf5034fa86b617",
+  "public/launch-828x1792.png": "e6ed452762b64d73a2e1c4339f7872e324b2857a9f264d72b7654c601b2575cf"
  },
  "gecmis": {
   "public/chunk-chunk-L7YAQP7K.js": [
@@ -65,7 +78,8 @@
    "f6c4c9e55f7b1eef0953f4c684bae5b095d9d4d6ce9bdd50026c6a98fac0ee08",
    "bb4c57c6c1f849535204c3e90ff2d7f538671bf4b114a2751e78446b25932f97",
    "ad2709c9bcc9700fc9693458f574a94a3952c22ddfbe9620b1d61c79457fd6fe",
-   "8f6fe640c34a355f0b86329bb80202898c75b608cdb28e0d2631680e6c1407a7"
+   "8f6fe640c34a355f0b86329bb80202898c75b608cdb28e0d2631680e6c1407a7",
+   "999790a669b63b8153a0708455bbf86c97d73989ab54061356d5f7d11d3a410e"
   ],
   "public/app.js": [
    "2f3c2384757b5a0260ec8041cb91ef7b64653ffc158d49aa44dec2a5d1504924",
@@ -117,6 +131,51 @@
   ],
   "public/chunk-map-MANSANDX.js.LEGAL.txt": [
    "362dcfe0b716434e424c690f5b2f5159e0024fe8a4a9897ef1086df79d5c6964"
+  ],
+  "public/launch-1125x2436.png": [
+   "0e9dc3cdfadba66fc4ed286ed0c11a623f062cdc039212e4c2e583728905d38b"
+  ],
+  "public/launch-1170x2532.png": [
+   "9b5e3122e2ef5e1a9f0e03c44347b3b5bd526d4ec87edc2de7d248be1edb18f9"
+  ],
+  "public/launch-1179x2556.png": [
+   "a0a19ef9b390d3a88fabe96703ba2321a97af6ca3311eb0cdb6d3458814b90e2"
+  ],
+  "public/launch-1206x2622.png": [
+   "7df9a12f1d35c0f4a2426386a3aa938c43c67b71f85ef615a3f30743f2f2245b"
+  ],
+  "public/launch-1242x2208.png": [
+   "c9e021f53cc080b985cb6efc2558251cc3ea74d0e16e9fdf8e4630ad6be979e8"
+  ],
+  "public/launch-1242x2688.png": [
+   "53394481b8b679c499039bbb637d2a4e3072f02dc5982a3324761c874f341843"
+  ],
+  "public/launch-1260x2736.png": [
+   "0f635b5d9cdc4fd801cd05cad7f69c5a8cf68f006c18235bfc632172b892bfee"
+  ],
+  "public/launch-1284x2778.png": [
+   "74db51b903a8df81581df15a46b59162ed8a5b66bc83a590308f1e508b3008f7"
+  ],
+  "public/launch-1290x2796.png": [
+   "547eee84fe4681d2d834d8570e27e55522595359ee15d49715102b384a70770c"
+  ],
+  "public/launch-1320x2868.png": [
+   "2b564f508f35e569374c4f9b7602e9db09e9cd3e2af17719129afd2576bf89a8"
+  ],
+  "public/launch-640x1136.png": [
+   "37453770fcda9efdf336d88303d207e99b26ea65b83d2de57e9c0a65901485eb"
+  ],
+  "public/launch-750x1334.png": [
+   "ea00223ba1a4b15bd754e3b120cf0ea8ad031e363bd59dd541bf5034fa86b617"
+  ],
+  "public/launch-828x1792.png": [
+   "e6ed452762b64d73a2e1c4339f7872e324b2857a9f264d72b7654c601b2575cf"
+  ],
+  "public/app.webmanifest": [
+   "9953d104d1b60b2973ad416ad4802b82c237abcd838287b1d8069dec6c00d87e"
+  ],
+  "public/uygulama.html": [
+   "76715fa2c8ac5ddd1cb3ee7a79c34b3dd7e11ae543b225fba7eff3b8b6235cba"
   ]
  },
  "son": null
