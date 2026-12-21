@@ -79,9 +79,39 @@ Xcode’dan yeniden yükleyin.
 Arayüzü değiştiren geliştiriciler WebSource klasöründe Node.js 24 veya üstü ile
 npm ci, npm run check, npm test ve npm run build komutlarını kullanabilir.
 Bunlar ilk Xcode kurulumu için gerekli değildir. Son komut Web klasöründeki
-arayüzü yeniden derler. Bu pakette Xcode imzası veya hazır IPA bulunmaz.
-Windows’ta Swift sözdizimi, proje referansları, arayüz ve yerel mantık kontrol
-edildi. Xcode’da derleme ve cihaza imzalama Mac’te tamamlanmalıdır.
+arayüzü yeniden derler.
+
+6   MAC OLMADAN, WINDOWS’TAN YÜKLEME
+
+Ücretsizdir; Apple Developer üyeliği gerekmez. Uygulama GitHub’ın Mac
+sunucusunda imzasız IPA olarak derlenir, Sideloadly onu kendi Apple
+Hesabınızla imzalayıp telefona yükler.
+
+a) IPA’yı indirin
+   • GitHub’da depo → Actions → “iPhone IPA” → en son başarılı çalıştırma.
+   • Sayfanın altındaki Artifacts bölümünden EngelsizKopru-ipa’yı indirin
+     (GitHub’a giriş gerekir) ve zip’i açın: içinde EngelsizKopru.ipa vardır.
+   • iPhone dosyaları main dalına gönderildiğinde yeni IPA kendiliğinden
+     derlenir; “Run workflow” ile elle de başlatılabilir. Dosyalar 30 gün saklanır.
+
+b) Windows’u hazırlayın
+   • iTunes ve iCloud’u Apple’ın sitesinden kurun (Microsoft Store sürümleri
+     değil): https://support.apple.com/downloads
+   • Sideloadly’i kurun: https://sideloadly.io
+
+c) Yükleyin
+   • iPhone’u kabloyla bağlayın, “Bu bilgisayara güvenilsin mi?” → Güven.
+   • Sideloadly’de IPA’yı seçin, Apple Hesabı e-postanızı yazın, Start’a basın.
+     Şifreyi ve doğrulama kodunu yalnızca Sideloadly’nin kendi penceresine girin.
+   • Telefonda: Ayarlar → Gizlilik ve Güvenlik → Geliştirici Modu’nu açın.
+   • Ayarlar → Genel → VPN ve Aygıt Yönetimi → kendi Apple Hesabınız → Güven.
+
+d) Sınırlar
+   • Ücretsiz imza 7 gün geçerlidir; süre dolunca Sideloadly ile yeniden
+     yükleyin (veriler silinmez).
+   • Bir Apple Hesabıyla aynı anda en fazla 3 uygulama yüklenebilir.
+   • Bundle Identifier çakışırsa Sideloadly’nin Advanced Options bölümünden
+     değiştirilebilir.
 
 Apple belgeleri
 https://developer.apple.com/help/account/basics/about-your-developer-account
