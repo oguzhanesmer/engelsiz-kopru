@@ -1,6 +1,22 @@
 import SwiftUI
 import WebKit
 import UIKit
+import AudioToolbox
+import AuthenticationServices
+
+private final class CallHaptic: NSObject, WKScriptMessageHandler {
+    private let origin: URL
+    init(origin: URL) { self.origin = origin }
+    func userContentController(_ userContentController: WKUserContentController,
+                               didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
+              url.scheme == "https", url.host == origin.host,
+              (url.port ?? 443) == (origin.port ?? 443),
+              message.body as? String == "pulse",
+              UIApplication.shared.applicationState == .active else { return }
+        AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+    }
+}
 
 @main
 struct EngelsizKopruApp: App {
@@ -24,10 +40,11 @@ struct AppView: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: BridgeController, context: Context) {}
 }
 
-final class BridgeController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+final class BridgeController: UIViewController, WKNavigationDelegate, WKUIDelegate,
+                              ASWebAuthenticationPresentationContextProviding {
     // Leave empty to run the bundled, single-device demo. Only set this to
     // the HTTPS origin of your own trusted installation, without a path.
-    private let serverOrigin = ""
+    private let serverOrigin = "https://engelsiz-kopru.185-2-103-65.sslip.io"
     private var server: URL? {
         guard let url = URL(string: serverOrigin), url.scheme == "https",
               url.host != nil, url.user == nil, url.password == nil,
@@ -37,6 +54,8 @@ final class BridgeController: UIViewController, WKNavigationDelegate, WKUIDelega
     }
     private var localMode = true
     private var browser: WKWebView!
+    // Google refuses sign-in inside an embedded page, so it runs in Apple's sign-in sheet.
+    private var signIn: ASWebAuthenticationSession?
     private var localPage: URL? {
         Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web")
     }
@@ -52,6 +71,9 @@ final class BridgeController: UIViewController, WKNavigationDelegate, WKUIDelega
         browser?.stopLoading()
         browser?.removeFromSuperview()
         let config = WKWebViewConfiguration()
+        if !offline, let origin = server {
+            config.userContentController.add(CallHaptic(origin: origin), name: "callHaptic")
+        }
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = .audio
         if offline { config.websiteDataStore = .nonPersistent() }
@@ -70,7 +92,8 @@ final class BridgeController: UIViewController, WKNavigationDelegate, WKUIDelega
             web.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         if !offline, let online = server {
-            web.load(URLRequest(url: online))
+            // The site's root is the introduction page; the app itself lives at /uygulama.
+            web.load(URLRequest(url: online.appendingPathComponent("uygulama")))
         } else if let index = localPage {
             web.loadFileURL(index, allowingReadAccessTo: index.deletingLastPathComponent())
         } else {
@@ -89,6 +112,11 @@ final class BridgeController: UIViewController, WKNavigationDelegate, WKUIDelega
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
+        if !localMode, sameOrigin(url), url.path == "/api/oauth-google" {
+            decisionHandler(.cancel)
+            startGoogle()
+            return
+        }
         if sameOrigin(url) || url.absoluteString == "about:blank" {
             decisionHandler(.allow)
             return
@@ -98,6 +126,39 @@ final class BridgeController: UIViewController, WKNavigationDelegate, WKUIDelega
         let emergency = ["tel:112","sms:112"].contains(url.absoluteString)
         let help = url.scheme == "https" && ["112.gov.tr","www.112.gov.tr","www.openstreetmap.org","openstreetmap.org","leafletjs.com"].contains(url.host ?? "")
         if emergency || help { UIApplication.shared.open(url) }
+    }
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        view.window ?? ASPresentationAnchor()
+    }
+
+    private func startGoogle() {
+        guard signIn == nil, let origin = server,
+              var start = URLComponents(url: origin.appendingPathComponent("api/oauth-google"),
+                                        resolvingAgainstBaseURL: false) else { return }
+        // Known only to this app: the server hands the sign-in over only together with it.
+        let secret = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        start.queryItems = [URLQueryItem(name: "app", value: secret)]
+        guard let url = start.url else { return }
+        let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "engelsizkopru") {
+            [weak self] callback, _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.signIn = nil
+                // Closing the sheet leaves the app where it was.
+                guard let callback = callback,
+                      let code = URLComponents(url: callback, resolvingAgainstBaseURL: false)?
+                        .queryItems?.first(where: { $0.name == "kod" })?.value,
+                      var handoff = URLComponents(url: origin.appendingPathComponent("api/oauth-app"),
+                                                  resolvingAgainstBaseURL: false) else { return }
+                handoff.queryItems = [URLQueryItem(name: "kod", value: code),
+                                      URLQueryItem(name: "app", value: secret)]
+                if let target = handoff.url { self.browser.load(URLRequest(url: target)) }
+            }
+        }
+        session.presentationContextProvider = self
+        signIn = session
+        if !session.start() { signIn = nil }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,

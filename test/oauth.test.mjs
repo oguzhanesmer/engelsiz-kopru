@@ -51,8 +51,8 @@ async function serve(t, keys) {
     }
     const state = async () => (await raw('/api/state')).json()
     /** Goes to the provider and returns with the given answer. */
-    const sign = async (name, code = 'ok', change = (q) => q) => {
-      const res = await raw('/api/oauth-' + name)
+    const sign = async (name, code = 'ok', change = (q) => q, extra = '') => {
+      const res = await raw('/api/oauth-' + name + extra)
       assert.equal(res.status, 303)
       const url = new URL(res.headers.get('location'))
       url.searchParams.set('code', code)
@@ -151,4 +151,39 @@ test('Sahte veya yarım kalan girişler reddedilir', { timeout: 30000 }, async (
   assert.equal(await back(a), '/uygulama#login/hata')
   assert.equal((await client().post('join', { name: 'Kimse', role: 'user', consent: true })).status, 410)
   assert.equal((await a.state()).me, null)
+})
+
+test('iPhone uygulaması Google girişini tek kullanımlık kodla alır', { timeout: 30000 }, async (t) => {
+  const client = await serve(t, keys)
+  const secret = 'a'.repeat(32)
+  /** Signs in inside the sign-in sheet and returns the code handed to the app. */
+  const sheet = async (code = 'ok') => {
+    const where = await client().sign('google', code, undefined, '?app=' + secret)
+    const url = new URL(where)
+    assert.equal(url.protocol + url.host, 'engelsizkopru:giris')
+    return url.searchParams.get('kod')
+  }
+  const enter = async (app, kod, secretUsed = secret) =>
+    (await app.raw('/api/oauth-app?kod=' + kod + '&app=' + secretUsed)).headers.get('location')
+
+  // A new person picks a role in the app after the sheet closes.
+  const app = client()
+  const first = await sheet()
+  assert.equal(await enter(app, first), '/uygulama#join')
+  assert.equal((await app.state()).joining.email, 'ayse@example.invalid')
+  assert.equal((await app.post('join', { name: 'Ayşe Deneme', role: 'user', consent: true })).status, 200)
+  const { me } = await app.state()
+  // The code works once, and only with the secret of the app that started the sign-in.
+  assert.equal(await enter(client(), first), '/uygulama#login/hata')
+  const stolen = await sheet()
+  const other = client()
+  assert.equal(await enter(other, stolen, 'b'.repeat(32)), '/uygulama#login/hata')
+  assert.equal((await other.state()).me, null)
+  assert.equal(await enter(other, stolen), '/uygulama#login/hata')
+  const next = client()
+  assert.equal(await enter(next, await sheet()), '/uygulama#home')
+  assert.equal((await next.state()).me.id, me.id)
+  // A cancelled sign-in comes back to the app as well, and the web flow is unchanged.
+  assert.equal(await enter(client(), await sheet('')), '/uygulama#login/hata')
+  assert.equal(await client().sign('google'), '/uygulama#home')
 })

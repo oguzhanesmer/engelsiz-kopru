@@ -32,7 +32,9 @@ const real = store(dir, ({ uid, rid, title }) => {
 const demoEnabled = !base && process.env.DEMO !== 'off'
 const demos = new Map(),
   limits = new Map(),
-  calls = new Map()
+  calls = new Map(),
+  // Single-use codes that carry a Google sign-in from the iPhone's sign-in sheet into the app.
+  handoffs = new Map()
 if (
   process.env.ADMIN_EMAIL &&
   process.env.ADMIN_PASSWORD &&
@@ -237,7 +239,20 @@ createServer(async (req, res) => {
       const answer = Object.fromEntries(
         post ? new URLSearchParams((await bytes(req, 20000)).toString()) : url.searchParams,
       )
+      // The iPhone app signs in through Apple's sign-in sheet, whose cookies are not the app's.
+      // The result waits here under a short-lived code that only the app that asked can use.
+      const app = (req.headers.cookie || '').match(/(?:^|; )eka=([a-z0-9]{16,64})/)?.[1]
       const leave = (place, ...cookies) => {
+        if (app) {
+          const code = token()
+          for (const [k, h] of handoffs) if (h.expires < Date.now()) handoffs.delete(k)
+          handoffs.set(code, { app, place, cookies: cookies.filter((c) => c !== gone), expires: Date.now() + 120000 })
+          res.writeHead(303, {
+            Location: 'engelsizkopru://giris?kod=' + code,
+            'Set-Cookie': [gone, 'eka=; HttpOnly; Path=/; Max-Age=0' + secure],
+          })
+          return res.end()
+        }
         res.writeHead(303, { Location: '/uygulama#' + place, 'Set-Cookie': cookies })
         res.end()
       }
@@ -302,10 +317,28 @@ createServer(async (req, res) => {
     if (start) {
       limit(ip + 'oauth', 40)
       const { url: to, key } = begin(start, origin + '/api/oauth-' + start + '-back')
+      const app = /^[a-z0-9]{16,64}$/.exec(url.searchParams.get('app') || '')?.[0]
       // Apple answers with a form from its own site, which only SameSite=None lets the cookie join.
       res.writeHead(303, {
         Location: to,
-        'Set-Cookie': joinCookie(key, start === 'apple' && secure ? 'None' : 'Lax'),
+        'Set-Cookie': [
+          joinCookie(key, start === 'apple' && secure ? 'None' : 'Lax'),
+          app
+            ? 'eka=' + app + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=600' + secure
+            : 'eka=; HttpOnly; Path=/; Max-Age=0' + secure,
+        ],
+      })
+      return res.end()
+    }
+    if (!post && action === 'oauth-app') {
+      limit(ip + 'oauth', 40)
+      const code = url.searchParams.get('kod') || ''
+      const h = handoffs.get(code)
+      handoffs.delete(code)
+      const ok = h && h.expires > Date.now() && h.app === url.searchParams.get('app')
+      res.writeHead(303, {
+        Location: '/uygulama#' + (ok ? h.place : 'login/hata'),
+        ...(ok && { 'Set-Cookie': h.cookies }),
       })
       return res.end()
     }

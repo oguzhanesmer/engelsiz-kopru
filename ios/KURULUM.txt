@@ -52,35 +52,29 @@ parolanızı veya doğrulama kodunu kimseye göndermeyin.
 
 4   TELEFONDA DENEYİN
 
-• İlk açılışta Zeynep’in örnek hesabı ve planlı hastane talebi görünür.
-• Şimdi destek iste → Karakol ve güvenlik bölümünden örnek bir kurum adı yazın.
-  Kadıköy merkezini kullanıp konum izni kutusunu işaretleyin. “Talep oluştur” düğmesine basın.
-• Profil → Rol Seçimi’nden Gönüllü rolüne geçin. Talebi kabul edin. Destek alan
-  rolüne dönüp eşleşmeyi onaylayın. Bir mesaj yazın. Diğer role geçip yanıtlayın.
-• Destek bitince talep ayrıntılarından Desteği tamamla seçin. Diğer role geçip
-  Tamamlandığını onayla düğmesine basın. Randevu saatinden önce tamamlanamaz.
-• Profil → Çıkış yap karşılama ekranını açar. Oradan örnek bir hesapla yeniden
-  girilir. Kayıtlar silinmez.
-• Profil → Denemeyi sıfırla örnek oturumu baştan başlatır. Gerçek kişisel bilgi
-  girmeyin. Uygulama veya web içeriği kapanırsa geçici kayıtlar sıfırlanır.
-• İletişim kartları, talep takibi ve örnek roller cihazda çalışır. Harita,
-  harici yardım sayfaları ve bazı konuşma özellikleri internet gerektirebilir.
-  Konum izni vermek istemezseniz ilçe merkezi seçin. Acil durum düğmeleri gerçek
-  112 kanallarına yönlendirir. Deneme amacıyla arama veya ihbar yapmayın.
+• Uygulama açılınca canlı sunucudaki Engelsiz Köprü açılır:
+  https://engelsiz-kopru.185-2-103-65.sslip.io/uygulama
+  Hesaplar, talepler, mesajlar ve görüntülü görüşmeler web sürümüyle ortaktır.
+• E-posta veya telefon numarası ve şifreyle ya da Google ile giriş yapın.
+  Google seçilince Apple’ın güvenli giriş penceresi açılır; giriş bitince
+  uygulamaya dönülür. Apple ile giriş ücretli Apple Developer üyeliği
+  gerektirdiği için açık değildir.
+• Kamera, mikrofon ve konum izinleri ilk kullanımda sorulur. Görüntülü görüşmeyi
+  iki ayrı telefonla, iki ayrı hesapla deneyin.
+• İnternet yoksa uygulama “Çevrimdışı dene” seçeneği sunar. Bu seçenek cihaz
+  içindeki örnek verili demoyu açar; oradaki kayıtlar sunucuya gitmez.
+• Uygulama kapalıyken bildirim gelmez. Yeni mesajlar uygulama açıkken görünür.
+• Acil durum düğmeleri gerçek 112 kanallarına yönlendirir. Deneme amacıyla arama
+  veya ihbar yapmayın.
 
-5   CANLI KULLANIM VE SINIRLAR
+5   SUNUCU ADRESİ
 
-Varsayılan paket cihaz içi deneme sürümüdür. İçindeki örnek hesaplar sunucudaki
-kayıtlarla eşitlenmez. Gerçek üyelik, belge inceleme, farklı cihazlara mesaj
-ve görüntülü görüşme için erişilebilir bir HTTPS sunucusu gerekir. Önceki
-Windows sürümündeki 127.0.0.1 adresi iPhone’dan bilgisayara ulaşmaz.
-
-İleride kendi güvenilir sunucunuza geçmek için asıl Node.js sürümünü, geçerli
-bir HTTPS adresini ve PUBLIC_ORIGIN ayarını hazırlayın. EngelsizKopru.swift
-içindeki serverOrigin değerini bu adresle değiştirip yeniden derleyin. Yalnızca
-kendi uygulamanızı sunan HTTPS kökenini kullanın. Sonuna yol eklemeyin. Boş
-değer çevrimdışı demoyu açar. İnternete açık sunucu kurulmadı. Bağlı çalışma,
-WebRTC, kamera, mikrofon, GPS ve ses tanıma fiziksel iPhone’da doğrulanmadı.
+Sunucu adresi EngelsizKopru.swift içindeki serverOrigin değerindedir. Adres
+değişirse yalnızca bu değeri güncelleyip yeniden derleyin. Sonuna yol eklemeyin;
+uygulama /uygulama sayfasını kendisi açar. Boş değer çevrimdışı demoyu açar.
+Web arayüzündeki değişiklikler sunucuya kurulduğunda telefonda da görünür;
+bunun için uygulamayı yeniden yüklemek gerekmez. Swift dosyası değişirse
+Xcode’dan yeniden yükleyin.
 
 Arayüzü değiştiren geliştiriciler WebSource klasöründe Node.js 24 veya üstü ile
 npm ci, npm run check, npm test ve npm run build komutlarını kullanabilir.
