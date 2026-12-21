@@ -1,0 +1,43 @@
+# Builds an unsigned iPhone app (.ipa) on a Mac runner. Sideloadly or AltStore signs it with
+# a free Apple Account while installing it from Windows; see ios/KURULUM.txt.
+name: iPhone IPA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/EngelsizKopru.swift'
+      - 'ios/EngelsizKopru.xcodeproj/**'
+      - 'ios/Assets.xcassets/**'
+      - 'ios/Web/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ipa
+  cancel-in-progress: true
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Derle
+        run: |
+          xcodebuild build \
+            -project ios/EngelsizKopru.xcodeproj \
+            -scheme EngelsizKopru \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: IPA paketle
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/EngelsizKopru.app Payload/
+          zip -qry EngelsizKopru.ipa Payload
+          ls -l EngelsizKopru.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EngelsizKopru-ipa
+          path: EngelsizKopru.ipa
+          retention-days: 30
